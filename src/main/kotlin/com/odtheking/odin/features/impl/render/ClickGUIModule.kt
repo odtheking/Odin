@@ -63,11 +63,11 @@ object ClickGUIModule : Module(
     val favoriteColors by MapSetting("Favorite Colors", mutableMapOf<Int, Color>())
 
     override fun onKeybind() {
-        mc.setScreenAndShow(ClickGUI)
+        mc.setScreenAndShow(OdinMod.clickGUI)
     }
 
     override fun onEnable() {
-        mc.setScreenAndShow(ClickGUI)
+        mc.setScreenAndShow(OdinMod.clickGUI)
         super.onEnable()
         toggle()
     }
@@ -83,6 +83,7 @@ object ClickGUIModule : Module(
                 extended = true
             }
         }
+        config?.save()
     }
 
     private const val RELEASE_LINK = "https://github.com/odtheking/Odin/releases/latest"
@@ -107,7 +108,7 @@ object ClickGUIModule : Module(
                 EventBus.unsubscribe(this@UpdateCheck)
                 if (firstJoin) {
                     firstJoin = false
-                    ModuleManager.saveConfigurations()
+                    config?.save()
                     modMessage(
                         Component.literal(getChatBreak()).append(Component.literal("""
                             §7Thanks for installing §3Odin ${OdinMod.version}§7!

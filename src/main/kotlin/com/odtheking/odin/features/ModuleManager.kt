@@ -5,7 +5,6 @@ package com.odtheking.odin.features
 import com.mojang.blaze3d.platform.InputConstants
 import com.odtheking.odin.OdinMod
 import com.odtheking.odin.OdinMod.mc
-import com.odtheking.odin.clickgui.HudLayer
 import com.odtheking.odin.clickgui.HudManager
 import com.odtheking.odin.clickgui.settings.impl.HUDSetting
 import com.odtheking.odin.clickgui.settings.impl.KeybindSetting
@@ -58,8 +57,10 @@ object ModuleManager {
 
     private val HUD_LAYER: Identifier = fromNamespaceAndPath(OdinMod.MOD_ID, "odin_hud")
 
+    val odinConfig = ModuleConfig(file = File(OdinMod.configFile, "odin-config.json"))
+
     init {
-        registerModules(config = ModuleConfig(file = File(OdinMod.configFile, "odin-config.json")),
+        registerModules(odinConfig,
             // dungeon
             PuzzleSolvers, BlessingDisplay, LeapMenu, SecretClicked, MapInfo, Mimic, DungeonQueue,
             DoorHighlight, BloodCamp, TerracottaTimer, BreakerDisplay, LividSolver,
@@ -107,6 +108,7 @@ object ModuleManager {
 
             val lowercase = module.name.lowercase()
             config.modules[lowercase] = module
+            module.config = config
             this.modules[lowercase] = module
             this.modulesByCategory.getOrPut(module.category) { arrayListOf() }.add(module)
 
@@ -127,27 +129,9 @@ object ModuleManager {
         config.load()
     }
 
-    /**
-     * Loads all [configs] from disk, into the respective modules.
-     */
-    fun loadConfigurations() {
-        for (config in configs) {
-            config.load()
-        }
-    }
-
-    /**
-     * Saves all [configs] to disk, from the respective modules.
-     */
-    fun saveConfigurations() {
-        for (config in configs) {
-            config.save()
-        }
-    }
-
     fun render(guiGraphics: GuiGraphicsExtractor, tickCounter: DeltaTracker) {
         if (mc.level == null || mc.player == null || mc.gui.screen() == HudManager) return
 
-        HudLayer.render(guiGraphics, example = false, mouseX = -1, mouseY = -1)
+        for (setting in hudSettingsCache) if (setting.isEnabled) setting.draw(guiGraphics)
     }
 }

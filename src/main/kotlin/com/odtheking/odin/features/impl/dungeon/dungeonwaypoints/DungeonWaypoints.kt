@@ -34,8 +34,8 @@ object DungeonWaypoints : Module(
     val titleScale by NumberSetting("Title Scale", 1f, 0.1..4.0, increment = 0.1f, desc = "The scale of the titles of waypoints.")
     val disableDepth by BooleanSetting("Global Depth", false, desc = "Disables depth testing for all waypoints.")
 
-    private val editorHud by HUD("Editor HUD", "Shows information about the waypoint you're placing or looking at.", false) {
-        drawWaypointEditorHud(it)
+    private val editorHud by HUD("Editor HUD", "Shows information about the waypoint you're placing or looking at.", false, example = { drawWaypointEditorExample() }) {
+        drawWaypointEditorHud()
     }
 
     private val settingsDropDown by DropdownSetting("Next Waypoint Settings", desc = "Shows settings for the next waypoint you place.")
@@ -63,6 +63,7 @@ object DungeonWaypoints : Module(
                 WaypointType.SECRET -> presetSecret
                 WaypointType.ETHERWARP -> presetEtherwarp
             }
+            config?.save()
             modMessage("§aWaypoint type changed to §c${waypointType.label}§a.")
         }
 
@@ -83,6 +84,8 @@ object DungeonWaypoints : Module(
 
     var lastEtherPos: BlockPos? = null
     var lastEtherTime = 0L
+
+    private var packsLoaded = false
 
     init {
         onReceive<ClientboundPlayerPositionPacket> {
@@ -106,7 +109,10 @@ object DungeonWaypoints : Module(
         }
 
         on<LevelEvent.Load> {
-            scope.launch(Dispatchers.IO) { loadWaypoints() }
+            if (!packsLoaded) {
+                packsLoaded = true
+                scope.launch(Dispatchers.IO) { loadWaypoints() }
+            }
             resetClickedWaypoints()
             lastEtherPos = null
             lastEtherTime = 0L
@@ -136,6 +142,7 @@ object DungeonWaypoints : Module(
 
     override fun onKeybind() {
         allowEdits = !allowEdits
+        config?.save()
         modMessage("Dungeon Waypoint editing ${if (allowEdits) "§aenabled" else "§cdisabled"}§r!")
     }
 }

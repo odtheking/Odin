@@ -8,13 +8,16 @@ import com.odtheking.odin.events.*
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
-import com.odtheking.odin.utils.*
+import com.odtheking.odin.utils.PersonalBest
+import com.odtheking.odin.utils.center
+import com.odtheking.odin.utils.handlers.ServerTick
 import com.odtheking.odin.utils.render.drawText
 import com.odtheking.odin.utils.render.drawTracer
 import com.odtheking.odin.utils.render.drawWireFrameBox
-import com.odtheking.odin.utils.render.textDim
+import com.odtheking.odin.utils.renderPos
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.skyblock.dungeon.M7Phases
+import com.odtheking.odin.utils.toFixed
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket
 import net.minecraft.world.entity.EntityTypes
 
@@ -26,14 +29,8 @@ object WitherDragons : Module(
     private val dragonTimer by BooleanSetting("Dragon Timer", true, desc = "Displays a timer for when M7 dragons spawn.").withDependency { dragonTimerDropDown }
     private val dragonTimerStyle by SelectorSetting("Timer Style", TimerStyle.MILLISECONDS, desc = "The style of the dragon timer.").withDependency { dragonTimer && dragonTimerDropDown }
     private val showSymbol by BooleanSetting("Timer Symbol", true, desc = "Displays a symbol for the timer.").withDependency { dragonTimer && dragonTimerDropDown }
-    private val hud by HUD("Dragon Timer HUD", "Displays the dragon timer in the HUD.") { example ->
-        if (example) textDim("§5P §a4.5s", 0, 0, Colors.WHITE)
-        else {
-            priorityDragon?.let { dragon ->
-                if (dragon.timeToSpawn <= 0) return@HUD 0 to 0
-                textDim("§${dragon.colorCode}${dragon.name.first()}: ${getDragonTimer(dragon.timeToSpawn)}", 0, 0, Colors.WHITE)
-            } ?: (0 to 0)
-        }
+    private val hud by TextHUD("Dragon Timer HUD", "Displays the dragon timer in the HUD.", example = { "§5P §a4.5s" }) {
+        priorityDragon?.takeIf { it.timeToSpawn > 0 }?.let { "§${it.colorCode}${it.name.first()}: ${getDragonTimer(it.timeToSpawn)}" }
     }.withDependency { dragonTimerDropDown }
 
     private val dragonBoxes by BooleanSetting("Dragon Boxes", true, desc = "Displays boxes for where M7 dragons spawn.")
@@ -46,12 +43,15 @@ object WitherDragons : Module(
     val sendSpray by BooleanSetting("Send Ice Sprayed", true, desc = "Sends a message when a dragon has been ice sprayed.").withDependency { dragonAlerts }
 
     private val dragonHealth by BooleanSetting("Dragon Health", true, desc = "Displays the health of M7 dragons.")
+    private val noHitTint by BooleanSetting("No Hit Tint", true, desc = "Removes the red flash dragons get when hit while in floor 7.")
 
     val spawnOrder = mutableListOf<WitherDragonsEnum>()
     val priorityDragon: WitherDragonsEnum? get() = spawnOrder.firstOrNull()
-    var currentTick = 0L
 
     val dragonPBs = PersonalBest(this, "DragonPBs")
+
+    @JvmStatic
+    fun shouldHideHitTint(): Boolean = enabled && noHitTint && DungeonUtils.isFloor(7)
 
     init {
         onReceive<ClientboundLevelParticlesPacket> {
@@ -77,22 +77,20 @@ object WitherDragons : Module(
 
         on<TickEvent.Server> {
             WitherDragonsEnum.entries.forEach {
-                if (it.timeToSpawn > 0) it.timeToSpawn--
-                else if (it.state == WitherDragonState.SPAWNING) it.setAlive(null)
+                if (it.state == WitherDragonState.SPAWNING && ServerTick.now > it.spawnTick) it.setAlive(null)
             }
-            currentTick++
         }
 
         on<RenderExtractEvent> {
             if (DungeonUtils.getF7Phase() != M7Phases.P5) return@on
 
-            WitherDragonsEnum.entries.forEach { dragon ->
-                if (dragonHealth) {
-                    DragonCheck.dragonHealthMap.toList().forEach { (_, data) ->
-                        if (data.second > 0) drawText(colorHealth(data.second), data.first.renderPos, 5f, false)
-                    }
+            if (dragonHealth) {
+                DragonCheck.dragonHealthMap.forEach { (_, data) ->
+                    if (data.second > 0) drawText(colorHealth(data.second), data.first.renderPos, 5f, false)
                 }
+            }
 
+            WitherDragonsEnum.entries.forEach { dragon ->
                 if (dragonTimer && dragon.timeToSpawn > 0) {
                     drawText(
                         "§${dragon.colorCode}${dragon.name.first()}: ${getDragonTimer(dragon.timeToSpawn)}",
