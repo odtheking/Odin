@@ -26,23 +26,23 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 
-private fun Int.isFullyOpaque(): Boolean = ((this ushr 24) and 0xFF) == 0xFF
+fun Int.isFullyOpaque(): Boolean = ((this ushr 24) and 0xFF) == 0xFF
 
-private fun resolveLineRenderType(depth: Boolean, fullyOpaque: Boolean) = when {
+fun resolveLineRenderType(depth: Boolean, fullyOpaque: Boolean) = when {
     depth && fullyOpaque -> RenderTypes.LINES
     depth -> CustomRenderType.LINES_TRANSLUCENT_DEPTH
     fullyOpaque -> CustomRenderType.LINES_ESP
     else -> CustomRenderType.LINES_TRANSLUCENT_ESP
 }
 
-private fun resolveQuadRenderType(depth: Boolean, fullyOpaque: Boolean) = when {
+fun resolveQuadRenderType(depth: Boolean, fullyOpaque: Boolean) = when {
     depth && fullyOpaque -> CustomRenderType.QUADS_OPAQUE
     depth -> CustomRenderType.QUADS_TRANSLUCENT
     fullyOpaque -> CustomRenderType.QUADS_ESP
     else -> CustomRenderType.QUADS_TRANSLUCENT_ESP
 }
 
-private fun RenderExtractEvent.cameraRelativePose(offset: Vec3 = Vec3.ZERO): PoseStack {
+fun RenderExtractEvent.cameraRelativePose(offset: Vec3 = Vec3.ZERO): PoseStack {
     val camera = mc.gameRenderer.mainCamera().position()
     val poseStack = context.poseStack()
     poseStack.pushPose()
