@@ -50,7 +50,7 @@ object ModuleManager {
     /**
      * List of all configurations handled by Odin.
      */
-    val configs: ArrayList<ModuleConfig> = arrayListOf()
+    val configs: HashSet<ModuleConfig> = hashSetOf()
 
     val keybindSettingsCache: ArrayList<KeybindSetting> = arrayListOf()
     val hudSettingsCache: ArrayList<HUDSetting> = arrayListOf()
