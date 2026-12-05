@@ -60,7 +60,7 @@ object OdinMod : ClientModInitializer {
 
     val clickGUI: ClickGUI by lazy {
         ClickGUI(Category.categories.values.mapNotNull { category ->
-            val modules = ModuleManager.odinConfig.modules.values.filter { it.category == category }.ifEmpty { return@mapNotNull null }
+            val modules = ModuleManager.configs.flatMap { it.modules.values }.filter { it.category == category }.ifEmpty { return@mapNotNull null }
             val data = ClickGUIModule.panelSetting.getOrPut(category.name) { ClickGUIModule.PanelData(category.x, category.y) }
             Panel(category, modules, data)
         })

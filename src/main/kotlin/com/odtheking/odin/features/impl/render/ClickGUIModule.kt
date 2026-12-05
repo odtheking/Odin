@@ -7,6 +7,7 @@ import com.odtheking.odin.clickgui.HudManager
 import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.*
 import com.odtheking.odin.events.*
+import com.odtheking.odin.events.core.EventBus
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Category
 import com.odtheking.odin.features.Module
@@ -94,71 +95,77 @@ object ClickGUIModule : Module(
             latestVersionNumber = checkNewerVersion(OdinMod.version.toString())
             val name = mc.user.name.takeIf { !it.matches(Regex("Player\\d{2,3}")) } ?: return@launch
             postData("https://api.odtheking.com/tele/", """{"username": "$name", "version": "Fabric ${OdinMod.version}"}""")
+            EventBus.subscribe(UpdateCheck())
         }
+    }
 
-        on<MessageEvent.Chat> {
-            if (!profileRegex.matches(message)) return@on
+    private class UpdateCheck{
+        init {
+            on<MessageEvent.Chat> {
+                if (!profileRegex.matches(message)) return@on
+                EventBus.unsubscribe(this@UpdateCheck)
+                if (firstJoin) {
+                    firstJoin = false
+                    config?.save()
+                    modMessage(
+                        Component.literal(getChatBreak()+"\n").append(Component.literal("""
+                            §7Thanks for installing §3Odin ${OdinMod.version}§7!
+                    
+                            §7Use §d§l/od §r§7to access GUI settings.
+                            
+                            §7Join the discord for support and suggestions.
+                        """.trimIndent()))
+                            .append(Component.literal("\n"))
+                            .append(
+                                Component.literal("§9https://discord.gg/2nCbC9hkxT").withStyle {
+                                    it.withClickEvent(ClickEvent.OpenUrl(URI("https://discord.gg/2nCbC9hkxT"))).withHoverEvent(
+                                        HoverEvent.ShowText(Component.literal("https://discord.gg/2nCbC9hkxT"))
+                                    )
+                                }
+                            )
+                            .append(Component.literal("\n"))
+                            .append(Component.literal(getChatBreak())),
+                        ""
+                    )
+                }
 
-            if (firstJoin) {
-                firstJoin = false
-                config?.save()
+                if (hasSentUpdateMessage || latestVersionNumber == null) return@on
+                hasSentUpdateMessage = true
+
                 modMessage(
-                    Component.literal(getChatBreak()).append(Component.literal("""
-                        §7Thanks for installing §3Odin ${OdinMod.version}§7!
-                
-                        §7Use §d§l/od §r§7to access GUI settings.
-                             
-                        §7Join the discord for support and suggestions.
-                    """.trimIndent()))
-                        .append(Component.literal("\n"))
+                    Component.literal(getChatBreak())
+                        .append("\n")
+                        .append(Component.literal("§3Odin update available: §f$latestVersionNumber\n"))
+                        .append(Component.literal("§7Click the links below to download the latest version.\n\n"))
                         .append(
-                            Component.literal("§9https://discord.gg/2nCbC9hkxT").withStyle {
+                            Component.literal("    §a§nModrinth Link").withStyle {
+                                it.withClickEvent(ClickEvent.OpenUrl(URI(MODRINTH_LINK))).withHoverEvent(
+                                    HoverEvent.ShowText(Component.literal(MODRINTH_LINK))
+                                )
+                            }
+                        )
+                        .append(Component.literal("        "))
+                        .append(
+                            Component.literal("§b§nGitHub link").withStyle {
+                                it.withClickEvent(ClickEvent.OpenUrl(URI(RELEASE_LINK))).withHoverEvent(
+                                    HoverEvent.ShowText(Component.literal(RELEASE_LINK))
+                                )
+                            }
+                        )
+                        .append(Component.literal("        "))
+                        .append(
+                            Component.literal("§9§nDiscord link").withStyle {
                                 it.withClickEvent(ClickEvent.OpenUrl(URI("https://discord.gg/2nCbC9hkxT"))).withHoverEvent(
                                     HoverEvent.ShowText(Component.literal("https://discord.gg/2nCbC9hkxT"))
                                 )
                             }
                         )
-                        .append(Component.literal("\n"))
-                        .append(Component.literal(getChatBreak())),
-                    "")
+                        .append(Component.literal("\n${getChatBreak()}§r")),
+                    ""
+                )
+
+                alert("Odin Update Available")
             }
-
-            if (hasSentUpdateMessage || latestVersionNumber == null) return@on
-            hasSentUpdateMessage = true
-
-            modMessage(
-                Component.literal(getChatBreak())
-                    .append("\n")
-                    .append(Component.literal("§3Odin update available: §f$latestVersionNumber\n"))
-                    .append(Component.literal("§7Click the links below to download the latest version.\n\n"))
-                    .append(
-                        Component.literal("    §a§nModrinth Link").withStyle {
-                            it.withClickEvent(ClickEvent.OpenUrl(URI(MODRINTH_LINK))).withHoverEvent(
-                                HoverEvent.ShowText(Component.literal(MODRINTH_LINK))
-                            )
-                        }
-                    )
-                    .append(Component.literal("        "))
-                    .append(
-                        Component.literal("§b§nGitHub link").withStyle {
-                            it.withClickEvent(ClickEvent.OpenUrl(URI(RELEASE_LINK))).withHoverEvent(
-                                HoverEvent.ShowText(Component.literal(RELEASE_LINK))
-                            )
-                        }
-                    )
-                    .append(Component.literal("        "))
-                    .append(
-                        Component.literal("§9§nDiscord link").withStyle {
-                            it.withClickEvent(ClickEvent.OpenUrl(URI("https://discord.gg/2nCbC9hkxT"))).withHoverEvent(
-                                HoverEvent.ShowText(Component.literal("https://discord.gg/2nCbC9hkxT"))
-                            )
-                        }
-                    )
-                    .append(Component.literal("\n${getChatBreak()}§r")),
-                ""
-            )
-
-            alert("Odin Update Available")
         }
     }
 

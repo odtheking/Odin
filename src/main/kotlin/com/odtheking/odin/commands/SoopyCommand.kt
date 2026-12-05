@@ -29,7 +29,7 @@ val soopyCommand = Commodore("soopycmd", "spcmd", "spc") {
         }
 
         runs { command: String, user: String? ->
-            val player = user ?: mc.player?.name
+            val player = user ?: mc.player?.name?.string
             modMessage("Running command...")
             scope.launch {
                 fetchString("https://soopy.dev/api/soopyv2/botcommand?m=$command&u=$player").fold(
