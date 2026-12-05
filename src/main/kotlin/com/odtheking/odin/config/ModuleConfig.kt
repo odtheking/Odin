@@ -33,27 +33,30 @@ class ModuleConfig internal constructor(file: File) {
     private val file: File = file
 
     fun load() {
-        scope.launch(ioDispatcher) {
+        val jsonArray = try {
+            val text = if (file.isFile) file.readText() else ""
+            if (text.isBlank()) return else JsonParser.parseString(text).asJsonArray
+        } catch (e: Exception) {
+            return logger.error("Error loading module config $file", e)
+        }
+
+        for (modules in jsonArray) {
             try {
-                val text = if (file.isFile) file.readText() else ""
-                if (text.isBlank()) null else JsonParser.parseString(text).asJsonArray
-            } catch (e: Exception) {
-                logger.error("Error loading module config $file", e)
-                null
-            }?.let { jsonArray ->
-                for (modules in jsonArray) {
-                    try {
-                        val moduleObj = modules?.asJsonObject ?: continue
-                        val module = this@ModuleConfig.modules[moduleObj.get("name").asString.lowercase()] ?: continue
-                        if (moduleObj.get("enabled").asBoolean != module.enabled) module.toggle()
-                        val settingObj = moduleObj.get("settings")?.takeIf { it.isJsonObject }?.asJsonObject?.entrySet() ?: continue
-                        for ((key, value) in settingObj) {
+                val moduleObj = modules?.asJsonObject ?: continue
+                val module = this.modules[moduleObj.get("name").asString.lowercase()] ?: continue
+                val settingObj = moduleObj.get("settings")?.takeIf { it.isJsonObject }?.asJsonObject?.entrySet()
+                if (settingObj != null) {
+                    for ((key, value) in settingObj) {
+                        try {
                             (module.settings[key] as? Saving)?.apply { read(value ?: continue, gson) }
+                        } catch (e: Exception) {
+                            logger.error("Error loading setting $key of ${module.name} from config $file", e)
                         }
-                    } catch (e: Exception) {
-                        logger.error("Error loading module from config $file", e)
                     }
                 }
+                if (moduleObj.get("enabled").asBoolean != module.enabled) module.toggle()
+            } catch (e: Exception) {
+                logger.error("Error loading module from config $file", e)
             }
         }
     }
