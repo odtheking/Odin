@@ -1,4 +1,4 @@
-package com.odtheking.mixin.mixins;
+package com.odtheking.odin.mixins;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.odtheking.odin.events.InputEvent;

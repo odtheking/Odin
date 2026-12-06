@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.odtheking.mixin.mixins",
+  "package": "com.odtheking.odin.mixins",
   "compatibilityLevel": "JAVA_25",
   "injectors": {
     "defaultRequire": 1
@@ -10,6 +10,7 @@
     "AbstractContainerScreenMixin",
     "AvatarRendererMixin",
     "BossBarHealthOverlayMixin",
+    "CameraMixin",
     "ChatScreenMixin",
     "ChestRendererMixin",
     "ClientLevelMixin",

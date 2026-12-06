@@ -1,4 +1,4 @@
-package com.odtheking.mixin.mixins;
+package com.odtheking.odin.mixins;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.odtheking.odin.features.impl.dungeon.Mimic;

@@ -1,4 +1,4 @@
-package com.odtheking.mixin.mixins;
+package com.odtheking.odin.mixins;
 
 import com.odtheking.odin.events.MessageSentEvent;
 import net.minecraft.client.gui.screens.ChatScreen;

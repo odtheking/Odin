@@ -1,4 +1,4 @@
-package com.odtheking.mixin.mixins;
+package com.odtheking.odin.mixins;
 
 import com.odtheking.odin.features.impl.boss.WitherDragons;
 import net.minecraft.client.renderer.entity.EnderDragonRenderer;
