@@ -103,7 +103,7 @@ object TerminalsStatus : Module(
 
     init {
         on<EntityEvent.SetData> {
-          //  if (DungeonUtils.getF7Phase() != M7Phases.P3) return@on
+            if (DungeonUtils.getF7Phase() != M7Phases.P3) return@on
             val stand = entity as? ArmorStand ?: return@on
             val kind = Kind.of(stand.name.string)
             if (kind != null && hideDefault) stand.isCustomNameVisible = false
