@@ -19,6 +19,8 @@ import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonPlayer
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils.leapTeammates
+import com.odtheking.odin.utils.skyblock.dungeon.terminals.terminalhandler.TerminalHandler.Companion.RIGHT_CLICK
+import com.odtheking.odin.utils.skyblock.dungeon.terminals.terminalhandler.TerminalHandler.Companion.toContainerButton
 import com.odtheking.odin.utils.ui.compose.*
 import com.odtheking.odin.utils.ui.widget.CustomGUIImpl
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -53,7 +55,8 @@ object LeapMenu : Module(
     private val tankKeybind by KeybindSetting("Tank", InputConstants.KEY_5, "Used to leap to the Tank in the leap menu.").withDependency { keybindType == KeybindMode.CLASS && keybindDropdown }
 
     private val leapAnnounce by BooleanSetting("Leap Announce", false, desc = "Announces when you leap to a player.")
-
+    private val onlyLeft by BooleanSetting("Only Left Click", false, desc = "Prevents Leaping With Right Click")
+    
     private val EMPTY = DungeonPlayer("Empty", DungeonClass.EMPTY, 0, null)
     private val leapedRegex = Regex("^You have teleported to (\\w{1,16})!$")
     private val playerNameRegex = Regex("^(?:\\[.+?] )?(\\w{1,16})$")
@@ -118,7 +121,7 @@ object LeapMenu : Module(
             .hoverable(hover)
             .pointerInput {
                 val chest = currentLeapScreen() ?: return@pointerInput false
-                chest.mouseTrigger(leapTeammates.getOrNull(quadrant) ?: EMPTY, quadrant)
+                chest.mouseTrigger(leapTeammates.getOrNull(quadrant) ?: EMPTY, quadrant, it.button())
                 true
             }
     }
@@ -181,11 +184,12 @@ object LeapMenu : Module(
         return true
     }
 
-    fun AbstractContainerScreen<*>.mouseTrigger(player: DungeonPlayer, quadrant: Int) {
+    fun AbstractContainerScreen<*>.mouseTrigger(player: DungeonPlayer, quadrant: Int, button: Int) {
         if (type != Sorting.ODIN && type != Sorting.NONE && leapTeammates.size < quadrant) return
 
         if (player == EMPTY) return
         if (player.isDead) return modMessage("This player is dead, can't leap.")
+        if (onlyLeft && RIGHT_CLICK == toContainerButton(button)) return
 
         leapTo(player.name, this)
     }

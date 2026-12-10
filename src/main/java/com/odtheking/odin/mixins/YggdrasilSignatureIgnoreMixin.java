@@ -1,4 +1,4 @@
-package com.odtheking.mixin.mixins;
+package com.odtheking.odin.mixins;
 
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.services.MinecraftServicesKeyInfo;

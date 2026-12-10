@@ -1,4 +1,4 @@
-package com.odtheking.mixin.mixins;
+package com.odtheking.odin.mixins;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.odtheking.odin.features.impl.render.PlayerSize;

@@ -103,7 +103,7 @@ object ClickGUIModule : Module(
                 firstJoin = false
                 config?.save()
                 modMessage(
-                    Component.literal(getChatBreak()).append(Component.literal("""
+                    Component.literal(getChatBreak() + "\n").append(Component.literal("""
                         §7Thanks for installing §3Odin ${OdinMod.version}§7!
                 
                         §7Use §d§l/od §r§7to access GUI settings.

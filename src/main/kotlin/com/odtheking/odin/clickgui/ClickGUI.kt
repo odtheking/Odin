@@ -46,8 +46,7 @@ class ClickGUI(panels: List<Panel>) : OdinScreen(Component.literal("Click GUI"))
 
     override fun removed() {
         super.removed()
-        panels.flatMap { it.modules }.mapNotNullTo(hashSetOf()) { it.config }.forEach { it.save() }
-    }
+        panels.flatMap { it.modules }.mapNotNullTo(hashSetOf()) { it.config }.forEach { it.save() }    }
 
     override fun keyPressed(event: KeyEvent): Boolean {
         if (event.key == InputConstants.KEYCODE_F && event.hasControlDownWithQuirk()) {

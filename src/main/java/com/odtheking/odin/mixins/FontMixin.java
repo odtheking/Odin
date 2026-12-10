@@ -1,4 +1,4 @@
-package com.odtheking.mixin.mixins;
+package com.odtheking.odin.mixins;
 
 import com.odtheking.odin.features.impl.render.CustomNameReplacer;
 import net.minecraft.client.gui.Font;

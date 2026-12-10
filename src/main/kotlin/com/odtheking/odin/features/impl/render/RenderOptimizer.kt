@@ -73,7 +73,7 @@ object RenderOptimizer : Module(
     }
 
     /**
-     * @see com.odtheking.mixin.mixins.ScreenEffectRendererMixin.onRenderFireOverlay
+     * @see com.odtheking.odin.mixins.ScreenEffectRendererMixin.onRenderFireOverlay
      */
     @JvmStatic
     fun shouldDisableFireOverlay(): Boolean {
@@ -81,7 +81,7 @@ object RenderOptimizer : Module(
     }
 
     /**
-     * @see com.odtheking.mixin.mixins.EntityRendererMixin.onRender
+     * @see com.odtheking.odin.mixins.EntityRendererMixin.onRender
      */
     @JvmStatic
     fun hideEntityDeathAnimation(): Boolean {
@@ -89,7 +89,7 @@ object RenderOptimizer : Module(
     }
 
     /**
-     * @see com.odtheking.mixin.mixins.EntityRendererMixin.onRender
+     * @see com.odtheking.odin.mixins.EntityRendererMixin.onRender
      */
     @JvmStatic
     fun hideDyingEntityArmorStand(): Boolean {
