@@ -12,9 +12,7 @@ public class CameraMixin{
     
     @Inject(method = "cycle", at = @At("RETURN"), cancellable = true)
     private static void noBackCamera(CallbackInfoReturnable<CameraType> cir) {
-        if(Camera.INSTANCE.getEnabled()&&cir.getReturnValue()==CameraType.THIRD_PERSON_FRONT){
+        if (Camera.INSTANCE.getEnabled() && cir.getReturnValue() == CameraType.THIRD_PERSON_FRONT)
             cir.setReturnValue(CameraType.FIRST_PERSON);
-        }
     }
 }
-

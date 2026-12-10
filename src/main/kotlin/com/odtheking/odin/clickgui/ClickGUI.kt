@@ -5,7 +5,6 @@ import com.mojang.blaze3d.platform.InputConstants
 import com.odtheking.odin.OdinMod.mc
 import com.odtheking.odin.clickgui.ui.Panel
 import com.odtheking.odin.clickgui.ui.components.TextBox
-import com.odtheking.odin.features.ModuleManager
 import com.odtheking.odin.features.impl.render.ClickGUIModule
 import com.odtheking.odin.utils.ui.compose.FocusRequester
 import com.odtheking.odin.utils.ui.compose.UiHost
@@ -47,8 +46,7 @@ class ClickGUI(panels: List<Panel>) : OdinScreen(Component.literal("Click GUI"))
 
     override fun removed() {
         super.removed()
-        ModuleManager.configs.forEach { it.save() }
-    }
+        panels.flatMap { it.modules }.mapNotNullTo(hashSetOf()) { it.config }.forEach { it.save() }    }
 
     override fun keyPressed(event: KeyEvent): Boolean {
         if (event.key == InputConstants.KEYCODE_F && event.hasControlDownWithQuirk()) {
