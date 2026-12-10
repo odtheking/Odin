@@ -16,7 +16,7 @@ object RemovePerks : Module(
 
     init {
         on<GuiEvent.RenderSlot> {
-            if (screen.title.string == "Perk Menu" && slotCheck(slot.item.hoverName.string))
+            if (title == "Perk Menu" && slotCheck(slot.item.hoverName.string))
                 cancel()
         }
 

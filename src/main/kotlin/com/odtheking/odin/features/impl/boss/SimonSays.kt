@@ -40,6 +40,7 @@ object SimonSays : Module(
     private var clickNeeded = 0
     private var firstPhase = true
     private var startClickCounter = 0
+    private var startClicksOpenTick = 0L
 
     private fun resetSolution() {
         clickInOrder.clear()
@@ -52,10 +53,13 @@ object SimonSays : Module(
             resetSolution()
             firstPhase = true
             startClickCounter = 0
+            startClicksOpenTick = 0L
         }
 
         on<MessageEvent.Chat> {
-            if (message == "[BOSS] Goldor: Who dares trespass into my domain?") startClickCounter = 0
+            if (message != "[BOSS] Storm: I should have known that I stood no chance.") return@on
+            startClicksOpenTick = ServerTick.now + TickTimers.GOLDOR_START_DELAY
+            startClickCounter = 0
         }
 
         on<BlockUpdateEvent> {
@@ -108,7 +112,7 @@ object SimonSays : Module(
         on<BlockInteractEvent> {
             if (DungeonUtils.getF7Phase() != M7Phases.P3) return@on
 
-            if (pos == startButton && firstPhase && blockWrongStart) {
+            if (pos == startButton && firstPhase && blockWrongStart && ServerTick.now >= startClicksOpenTick) {
                 if (startClickCounter++ >= maxStartClicks && mc.player?.isShiftKeyDown == false) {
                     if (customClickSounds) playSoundSettings(blockedClick())
                     cancel()

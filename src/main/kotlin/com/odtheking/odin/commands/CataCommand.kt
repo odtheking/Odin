@@ -94,7 +94,7 @@ private fun buildFloorTimesLine(types: HypixelData.DungeonTypes, member: Hypixel
         .append(Component.literal(" §8| "))
         .append(hoverText("§cMaster", buildFloorHover(types.mastermode, "§c§lMaster Floors", "§cM")))
         .append(Component.literal(" §8| "))
-        .append(hoverText("§7MP: §d${formatNumber(member.assumedMagicalPower.toString())}",
+        .append(hoverText("§7MP: ${member.assumedMagicalPower?.let { "§d$it" } ?: "§8Unknown"}",
             Component.literal("§bTunings").apply {
                 member.currentTunings.forEach { (tuning, value) ->
                     append(Component.literal("\n§7- §e${tuning.replace("_", " ").capitalizeWords()}§7: $value"))

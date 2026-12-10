@@ -93,14 +93,15 @@ object MageBeam : Module(
         }
 
         on<RenderExtractEvent> {
-            if (!DungeonUtils.inDungeons) return@on
+            if (!DungeonUtils.inDungeons || activeBeams.isEmpty()) return@on
+            val minPoints = minPoints
 
-            for (beam in activeBeams) {
-                val pointsSize = beam.points.size
+            for ((points, _, closestPoint, furthestPoint) in activeBeams) {
+                val pointsSize = points.size
                 if (pointsSize < minPoints) continue
 
-                val closest = beam.closestPoint ?: continue
-                val furthest = beam.furthestPoint ?: continue
+                val closest = closestPoint ?: continue
+                val furthest = furthestPoint ?: continue
                 if (closest == furthest) continue
 
                 drawLine(listOf(closest, furthest), color, depth, 8f)

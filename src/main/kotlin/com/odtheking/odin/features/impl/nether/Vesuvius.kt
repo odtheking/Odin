@@ -51,14 +51,13 @@ object Vesuvius : Module(
 
     init {
         on<GuiEvent.DrawTooltip> {
-            val title = screen.title.string
             if (vesuviusHud.enabled && title.matches(chestRegex) && currentChest != null) {
                 guiGraphics.drawAtHud(vesuviusHud) { drawOverlay(false) }
             }
         }
 
         on<GuiEvent.RenderSlot> {
-            if (hideClaimed && screen.title.string.containsOneOf("Vesuvius", "Croesus") &&
+            if (hideClaimed && title.containsOneOf("Vesuvius", "Croesus") &&
                 slot.item.hoverName.string == "Kuudra's Hollow" && slot.item.loreString.any { it == "No more chests to open!"}) cancel()
         }
 

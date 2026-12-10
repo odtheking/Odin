@@ -1,9 +1,6 @@
 package com.odtheking.odin.clickgui.settings.impl
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonPrimitive
@@ -11,6 +8,7 @@ import com.odtheking.odin.clickgui.settings.RenderableSetting
 import com.odtheking.odin.clickgui.settings.Saving
 import com.odtheking.odin.clickgui.ui.SettingRow
 import com.odtheking.odin.clickgui.ui.components.Switch
+import com.odtheking.odin.utils.ui.compose.watch
 
 class BooleanSetting(
     name: String,
@@ -18,13 +16,13 @@ class BooleanSetting(
     desc: String,
 ) : RenderableSetting<Boolean>(name, desc), Saving {
 
-    override var value: Boolean by mutableStateOf(default)
+    override var value: Boolean = default
     var enabled: Boolean by this::value
 
     @Composable
     override fun Content() {
         SettingRow {
-            Switch(enabled, onClick = { enabled = !enabled })
+            Switch(watch { enabled }, onClick = { enabled = !enabled })
         }
     }
 

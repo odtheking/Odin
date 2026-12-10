@@ -22,6 +22,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEventPacket
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.monster.Blaze
 import net.minecraft.world.level.block.Blocks
 
@@ -207,7 +208,7 @@ object PuzzleSolvers : Module(
 
     private val puzzlePBs = PersonalBest(this, "PuzzlePBs")
 
-    @JvmStatic fun shouldHideBlaze(entity: Entity) = enabled && blazeSolver && hideBlazes && DungeonUtils.inClear && (entity is Blaze || BlazeSolver.isBlazeTag(entity))
+    @JvmStatic fun shouldHideBlaze(entity: Entity) = (entity is Blaze || entity is ArmorStand) && enabled && blazeSolver && hideBlazes && DungeonUtils.inClear && (entity is Blaze || BlazeSolver.isBlazeTag(entity))
 
     fun onPuzzleComplete(puzzleName: String) {
         puzzleTimersMap[puzzleName]?.let { puzzleTimer ->

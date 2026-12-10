@@ -32,7 +32,7 @@ class ColorSetting(
     private val startExpanded: Boolean = false
 ) : RenderableSetting<Color>(name, desc), Saving {
 
-    override var value: Color by mutableStateOf(default)
+    override var value: Color = default
 
     private val hexLength = if (allowAlpha) 8 else 6
 
@@ -47,7 +47,7 @@ class ColorSetting(
     @Composable
     override fun Content() {
         var expanded by remember { mutableStateOf(startExpanded) }
-        val color = value
+        val color = watch { value }
 
         Column {
             SettingRow {
@@ -71,7 +71,7 @@ class ColorSetting(
                     Gap(GAP)
                     Box {
                         TextBox(
-                            hex, ::applyHex,
+                            color.hex(allowAlpha), ::applyHex,
                             maxLength = hexLength, centered = true, filter = { it.filter(Char::isHex).uppercase() },
                         ).size(HEX_WIDTH, FIELD_HEIGHT)
                         Row(spacing = GAP) {

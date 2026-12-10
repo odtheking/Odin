@@ -15,7 +15,7 @@ object HudLayer {
     val ui by lazy {
         UiHost {
             for (setting in hudSettingsCache) key(setting) {
-                if (setting.isEnabled) Handle(setting)
+                if (watch { setting.isEnabled }) Handle(setting)
             }
         }
     }

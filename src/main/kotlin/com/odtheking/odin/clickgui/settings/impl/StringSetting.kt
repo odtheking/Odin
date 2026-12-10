@@ -1,9 +1,6 @@
 package com.odtheking.odin.clickgui.settings.impl
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonPrimitive
@@ -15,6 +12,7 @@ import com.odtheking.odin.clickgui.ui.components.TextBox
 import com.odtheking.odin.utils.ui.compose.Column
 import com.odtheking.odin.utils.ui.compose.offset
 import com.odtheking.odin.utils.ui.compose.size
+import com.odtheking.odin.utils.ui.compose.watch
 
 class StringSetting(
     name: String,
@@ -24,7 +22,7 @@ class StringSetting(
     private val placeholder: String
 ) : RenderableSetting<String>(name, desc), Saving {
 
-    private var text by mutableStateOf(default)
+    private var text = default
 
     override var value: String
         get() = text
@@ -36,7 +34,7 @@ class StringSetting(
     override fun Content() {
         Column {
             SettingRow(height = LABEL_HEIGHT)
-            TextBox(value, { value = it }, placeholder, length).size(GuiTheme.INNER_WIDTH, BOX_HEIGHT).offset({ GuiTheme.PADDING })
+            TextBox(watch { value }, { value = it }, placeholder, length).size(GuiTheme.INNER_WIDTH, BOX_HEIGHT).offset({ GuiTheme.PADDING })
         }
     }
 

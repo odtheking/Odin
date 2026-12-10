@@ -1,8 +1,5 @@
 package com.odtheking.odin.features
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.mojang.blaze3d.platform.InputConstants
 import com.odtheking.odin.OdinMod
 import com.odtheking.odin.clickgui.settings.AlwaysActive
@@ -53,7 +50,7 @@ abstract class Module(
      * When true, it is registered to the [EventBus].
      * When false, it is unregistered, unless the module has the [AlwaysActive] annotation.
      */
-    var enabled: Boolean by mutableStateOf(toggled)
+    var enabled: Boolean = toggled
         private set
 
     @Transient

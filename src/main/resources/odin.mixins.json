@@ -12,6 +12,7 @@
     "mixins.BossBarHealthOverlayMixin",
     "mixins.ChatScreenMixin",
     "mixins.ChestRendererMixin",
+    "mixins.ClientLanguageMixin",
     "mixins.ClientLevelMixin",
     "mixins.ClientPacketListenerMixin",
     "mixins.EnderDragonRendererMixin",

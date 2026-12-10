@@ -1,9 +1,6 @@
 package com.odtheking.odin.clickgui.settings.impl
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.odtheking.odin.clickgui.settings.RenderableSetting
 import com.odtheking.odin.clickgui.ui.SettingRow
 import com.odtheking.odin.clickgui.ui.animateProgress
@@ -23,13 +20,13 @@ class DropdownSetting(
     desc: String
 ) : RenderableSetting<Boolean>(name, desc) {
 
-    override var value: Boolean by mutableStateOf(default)
+    override var value: Boolean = default
     private var enabled: Boolean by this::value
 
     @Composable
     override fun Content() {
         SettingRow { hovered ->
-            val turn = animateProgress(enabled, 200, Easing.EASE_IN_OUT)
+            val turn = animateProgress(200, Easing.EASE_IN_OUT) { enabled }
             Icon(CHEVRON, CHEVRON_SIZE, hovered = hovered, rotation = { turn.value * QUARTER_TURN }, onClick = { enabled = !enabled })
         }
     }
