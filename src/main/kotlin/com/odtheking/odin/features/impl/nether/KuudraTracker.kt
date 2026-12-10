@@ -62,8 +62,7 @@ object KuudraTracker : Module(
         updateDisplay()
 
         on<GuiEvent.DrawTooltip> {
-            val title = screen.title.string
-            if (enabled && title.matches(hudRegex)) guiGraphics.drawAtHud(profitHud) { drawOverlay(false) }
+            if (title.matches(hudRegex)) guiGraphics.drawAtHud(profitHud) { drawOverlay(false) }
         }
 
         on<MessageEvent.Chat> {

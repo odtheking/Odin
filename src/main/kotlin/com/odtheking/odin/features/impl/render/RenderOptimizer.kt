@@ -5,10 +5,12 @@ import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.events.EntityEvent
 import com.odtheking.odin.events.ParticleEvent
 import com.odtheking.odin.events.core.on
+import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.texture
 import net.minecraft.core.particles.ParticleTypes
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.EquipmentSlot
@@ -39,11 +41,11 @@ object RenderOptimizer : Module(
     private const val SOUL_WEAVER_TEXTURE = "eyJ0aW1lc3RhbXAiOjE1NTk1ODAzNjI1NTMsInByb2ZpbGVJZCI6ImU3NmYwZDlhZjc4MjQyYzM5NDY2ZDY3MjE3MzBmNDUzIiwicHJvZmlsZU5hbWUiOiJLbGxscmFoIiwic2lnbmF0dXJlUmVxdWlyZWQiOnRydWUsInRleHR1cmVzIjp7IlNLSU4iOnsidXJsIjoiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS8yZjI0ZWQ2ODc1MzA0ZmE0YTFmMGM3ODViMmNiNmE2YTcyNTYzZTlmM2UyNGVhNTVlMTgxNzg0NTIxMTlhYTY2In19fQ=="
 
     init {
-        on<EntityEvent.Add> {
-            when (entity.type) {
-                EntityTypes.EXPERIENCE_ORB if hideExperienceOrbs -> entity.remove(Entity.RemovalReason.DISCARDED)
-                EntityTypes.FALLING_BLOCK if hideFallingBlocks -> entity.remove(Entity.RemovalReason.DISCARDED)
-                EntityTypes.LIGHTNING_BOLT if hideLightning -> entity.remove(Entity.RemovalReason.DISCARDED)
+        onReceive<ClientboundAddEntityPacket> {
+            when (type) {
+                EntityTypes.EXPERIENCE_ORB if hideExperienceOrbs -> it.cancel()
+                EntityTypes.FALLING_BLOCK if hideFallingBlocks -> it.cancel()
+                EntityTypes.LIGHTNING_BOLT if hideLightning -> it.cancel()
             }
         }
 

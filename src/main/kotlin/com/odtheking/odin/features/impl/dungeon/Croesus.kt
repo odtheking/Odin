@@ -94,13 +94,16 @@ object Croesus : Module(
         }
 
         on<GuiEvent.DrawTooltip> {
-            val title = screen.title.string
             if (croesusHud.enabled && (title.matches(chestNameRegex) || title.matches(chestPreviewScreenRegex)))
                 guiGraphics.drawAtHud(croesusHud) { drawOverlay(false) }
         }
 
         on<GuiEvent.RenderSlot> {
-            if (screen.title.string.matches(croesusScreenRegex) && slot.item.hoverName.string.equalsOneOf("The Catacombs", "Master Mode The Catacombs")) {
+            val croesus = title.matches(croesusScreenRegex)
+            val preview = highlightProfitable && title.matches(chestPreviewScreenRegex)
+            if (!croesus && !preview) return@on
+
+            if (croesus && slot.item.hoverName.string.equalsOneOf("The Catacombs", "Master Mode The Catacombs")) {
                 val loreString = slot.item.loreString
 
                 if (hideClaimed && loreString.any { it.matches(chestStatusRegex) } && (!includeKey || hasStrikeThrough("Dungeon Chest Key", slot.item.lore ))) cancel()
@@ -118,7 +121,7 @@ object Croesus : Module(
                         guiGraphics.roundedOutline(slot.x, slot.y, slot.x + 16, slot.y + 16, Colors.MINECRAFT_AQUA.rgba, 1f)
                 }
 
-            } else if (highlightProfitable && screen.title.string.matches(chestPreviewScreenRegex) && slot.index in mostProfitableSlots) {
+            } else if (preview && slot.index in mostProfitableSlots) {
                 val color = when (mostProfitableSlots.indexOf(slot.index)) {
                     0 -> Colors.MINECRAFT_DARK_GREEN.rgba
                     1 -> Colors.MINECRAFT_YELLOW.rgba

@@ -107,29 +107,28 @@ object InvincibilityTimer : Module(
 
         on<GuiEvent.RenderSlot> {
             if (!showOnItem) return@on
-            val percent = when(slot.item.itemId) {
-                "BONZO_MASK","STARRED_BONZO_MASK" -> InvincibilityType.BONZO.currentCooldown.toDouble() / (InvincibilityType.BONZO.maxCooldownTime * 20)
-                "SPIRIT_MASK","STARRED_SPIRIT_MASK" -> InvincibilityType.SPIRIT.currentCooldown.toDouble() / (InvincibilityType.SPIRIT.maxCooldownTime * 20)
+            val bonzo = InvincibilityType.BONZO.cooldownLeft
+            val spirit = InvincibilityType.SPIRIT.cooldownLeft
+            if (bonzo <= 0f && spirit <= 0f) return@on
+            val percent = when (slot.item.itemId) {
+                "BONZO_MASK", "STARRED_BONZO_MASK" -> bonzo
+                "SPIRIT_MASK", "STARRED_SPIRIT_MASK" -> spirit
                 else -> return@on
             }
-            if (percent <= 0) return@on
+            if (percent <= 0f) return@on
+            cancel()
+            guiGraphics.fakeItem(slot.item, slot.x, slot.y)
             if (durability) {
-                guiGraphics.fakeItem(slot.item, slot.x, slot.y)
                 guiGraphics.fill(slot.x + 2, slot.y + 13, slot.x + 14, slot.y + 15, Colors.BLACK.rgba)
-                guiGraphics.fill(slot.x + 2, slot.y + 13, slot.x + 14 - ((1 - percent) * 12).toInt(), slot.y + 14,cdColor.rgba)
-                cancel()
-            } else {
-                guiGraphics.fakeItem(slot.item, slot.x, slot.y)
-                guiGraphics.fill(slot.x, slot.y + ((1 - percent) * 16).toInt(), slot.x + 16, slot.y + 16, cdColor.rgba)
-                cancel()
-            }
+                guiGraphics.fill(slot.x + 2, slot.y + 13, slot.x + 14 - ((1 - percent) * 12).toInt(), slot.y + 14, cdColor.rgba)
+            } else guiGraphics.fill(slot.x, slot.y + ((1 - percent) * 16).toInt(), slot.x + 16, slot.y + 16, cdColor.rgba)
         }
     }
 
     private enum class InvincibilityType(
         val regex: Regex,
         private val maxInvincibilityTime: Int,
-        val maxCooldownTime: Int,
+        private val maxCooldownTime: Int,
         private val textureHash: String
     ) {
         SPIRIT(
@@ -152,17 +151,22 @@ object InvincibilityTimer : Module(
 
         private var activeEndTick = 0L
         private var cooldownEndTick = 0L
+        private var cooldownTicks = 0
         val activeTime get() = (activeEndTick - ServerTick.now).coerceAtLeast(0).toInt()
         val currentCooldown get() = (cooldownEndTick - ServerTick.now).coerceAtLeast(0).toInt()
 
+        val cooldownLeft get() = if (cooldownTicks == 0) 0f else currentCooldown.toFloat() / cooldownTicks
+
         fun proc(cooldownTime: Int?) {
+            cooldownTicks = (cooldownTime ?: maxCooldownTime) * 20
             activeEndTick = ServerTick.now + maxInvincibilityTime
-            cooldownEndTick = ServerTick.now + (cooldownTime ?: maxCooldownTime) * 20
+            cooldownEndTick = ServerTick.now + cooldownTicks
         }
 
         fun reset() {
             activeEndTick = 0L
             cooldownEndTick = 0L
+            cooldownTicks = 0
         }
     }
 

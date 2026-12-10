@@ -67,6 +67,10 @@ object PlayerSize : Module(
         matrix.scale(x, y, z)
     }
 
+    @JvmStatic
+    fun isResized(profile: GameProfile): Boolean =
+        (enabled && profile.name == mc.player?.gameProfile?.name) || randoms.containsKey(profile.id)
+
     suspend fun updateCustomProperties(): String {
         val response = fetchJson<Array<RandomPlayer>>(DEV_SERVER).getOrNull() ?: return "Failed to fetch custom properties!"
 

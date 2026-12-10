@@ -16,8 +16,10 @@ import com.odtheking.odin.utils.render.*
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.skyblock.dungeon.M7Phases
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.core.BlockPos
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.Vec3
 
 object TerminalsStatus : Module(
     name = "Terminals Status",
@@ -81,7 +83,9 @@ object TerminalsStatus : Module(
         }
     }
 
-    private val inactive = hashMapOf<ArmorStand, Kind>()
+    private class Waypoint(val kind: Kind, val label: String, val box: AABB, val textPos: Vec3, val beaconPos: BlockPos)
+
+    private val inactive = hashMapOf<Int, Waypoint>()
     private var firstInSection = false
     private var shouldRender = false
     private var isComplete = false
@@ -101,12 +105,14 @@ object TerminalsStatus : Module(
         on<EntityEvent.SetData> {
             if (DungeonUtils.getF7Phase() != M7Phases.P3) return@on
             val stand = entity as? ArmorStand ?: return@on
+            val kind = Kind.of(stand.name.string)
+            if (kind != null && hideDefault) stand.isCustomNameVisible = false
 
-            Kind.of(stand.name.string)?.let { inactive[stand] = it } ?: inactive.remove(stand)
+            kind?.let { waypointOf(stand, it) }?.let { inactive[stand.id] = it } ?: inactive.remove(stand.id)
         }
 
         on<EntityEvent.Remove> {
-            (entity as? ArmorStand)?.let { inactive.remove(it) }
+            inactive.remove(entity.id)
         }
 
         on<MessageEvent.Chat> {
@@ -157,16 +163,11 @@ object TerminalsStatus : Module(
 
         on<RenderExtractEvent> {
             if (inactive.isEmpty() || DungeonUtils.getF7Phase() != M7Phases.P3) return@on
-            inactive.forEach { (stand, kind) ->
-                stand.isCustomNameVisible = !hideDefault
-                val label = kind.label?.takeIf { kind.shown } ?: return@forEach
-
-                if (style.box) {
-                    val box = if (kind == Kind.Lever) AABB.unitCubeFromLowerCorner(stand.position().addVec(-0.5, z = -0.5)) else stand.boundingBox
-                    drawWireFrameBox(box, color, depth = !throughWalls)
-                }
-                if (style.text) drawText(label, stand.position().addVec(y = 2.0), 1.5f, true)
-                if (style.beacon) drawBeaconBeam(stand.blockPosition(), color)
+            inactive.values.forEach { waypoint ->
+                if (!waypoint.kind.shown) return@forEach
+                if (style.box) drawWireFrameBox(waypoint.box, color, depth = !throughWalls)
+                if (style.text) drawText(waypoint.label, waypoint.textPos, 1.5f, true)
+                if (style.beacon) drawBeaconBeam(waypoint.beaconPos, color)
             }
         }
     }
@@ -190,5 +191,21 @@ object TerminalsStatus : Module(
         gate = false
         levers = 0
         section++
+    }
+
+    private fun waypointOf(stand: ArmorStand, kind: Kind): Waypoint? {
+        val label = kind.label ?: return null
+        val box = when (kind) {
+            Kind.Terminal -> stand.boundingBox
+            Kind.Device -> AABB.unitCubeFromLowerCorner(Vec3(stand.blockX.toDouble(), stand.y + 1.5, stand.blockZ.toDouble()))
+            else -> AABB.unitCubeFromLowerCorner(stand.position().addVec(-0.5, 2.0, -0.5))
+        }
+        val textPos = when (kind) {
+            Kind.Terminal -> stand.position().addVec(y = 2.0)
+            Kind.Device -> Vec3(box.center.x, box.maxY, box.center.z)
+            else -> Vec3(box.center.x, box.maxY + 1.0, box.center.z)
+        }
+        val beaconPos = if (kind == Kind.Device) stand.blockPosition().above(2) else stand.blockPosition()
+        return Waypoint(kind, label, box, textPos, beaconPos)
     }
 }

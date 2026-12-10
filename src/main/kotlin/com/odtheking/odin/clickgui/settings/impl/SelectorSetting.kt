@@ -29,7 +29,7 @@ class SelectorSetting<E : Enum<E>>(
     val options: List<E> = default.declaringJavaClass.enumConstants.asList()
 ) : RenderableSetting<E>(name, desc), Saving {
 
-    override var value: E by mutableStateOf(default)
+    override var value: E = default
 
     fun cycle() {
         value = options[(options.indexOf(value) + 1) % options.size]
@@ -41,7 +41,7 @@ class SelectorSetting<E : Enum<E>>(
         OnDismiss { expanded = false }
 
         Column {
-            SettingRow { Pill(value.label, onClick = { expanded = !expanded }, onRightClick = ::cycle) }
+            SettingRow { Pill({ value.label }, onClick = { expanded = !expanded }, onRightClick = ::cycle) }
             AnimatedVisibility(expanded) {
                 Column {
                     Gap(1)

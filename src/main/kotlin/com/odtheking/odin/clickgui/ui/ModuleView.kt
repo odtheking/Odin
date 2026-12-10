@@ -9,10 +9,7 @@ import com.odtheking.odin.clickgui.ui.components.tooltip
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Color.Companion.brighter
 import com.odtheking.odin.utils.Color.Companion.darker
-import com.odtheking.odin.utils.ui.compose.Box
-import com.odtheking.odin.utils.ui.compose.clickable
-import com.odtheking.odin.utils.ui.compose.drawBehind
-import com.odtheking.odin.utils.ui.compose.size
+import com.odtheking.odin.utils.ui.compose.*
 
 @Composable
 fun ModuleView(module: Module, search: () -> String) {
@@ -22,14 +19,14 @@ fun ModuleView(module: Module, search: () -> String) {
     AnimatedVisibility({ module.name.contains(search(), true) }, durationMillis = 150) {
         ModuleHeader(module) { if (settings.isNotEmpty()) expanded = !expanded }
         AnimatedVisibility(expanded, durationMillis = 250) {
-            for (setting in settings) AnimatedVisibility(setting.isVisible) { setting.Content() }
+            for (setting in settings) AnimatedVisibility(watch { setting.isVisible }) { setting.Content() }
         }
     }
 }
 
 @Composable
 private fun ModuleHeader(module: Module, onExpand: () -> Unit) {
-    val toggled = animateProgress(module.enabled)
+    val toggled = animateProgress { module.enabled }
     val hover = rememberHover()
 
     Box().size(GuiTheme.ROW_WIDTH, GuiTheme.ROW_HEIGHT)

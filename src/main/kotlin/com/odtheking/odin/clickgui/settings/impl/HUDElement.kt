@@ -1,8 +1,5 @@
 package com.odtheking.odin.clickgui.settings.impl
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.odtheking.odin.OdinMod.mc
@@ -14,9 +11,8 @@ open class HudElement(
     relX: Float,
     relY: Float,
     var scale: Float,
-    enabled: Boolean = true,
+    var enabled: Boolean = true,
 ) {
-    var enabled: Boolean by mutableStateOf(enabled)
 
     var relX: Float = relX.unit()
         set(value) { field = value.unit() }

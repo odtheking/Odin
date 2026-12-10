@@ -30,6 +30,8 @@ object TickTimers : Module(
     private fun left(endTick: Long) = if (endTick < 0) -1 else (endTick - ServerTick.now).toInt()
     private fun cycle(startTick: Long, period: Int) = if (startTick < 0) -1 else (startTick - ServerTick.now).mod(period)
 
+    const val GOLDOR_START_DELAY = 64
+
     private var goldorTickStart = -1L
     private var goldorStartEnd = -1L
     private val goldorTickTime get() = cycle(goldorTickStart, 60)
@@ -37,7 +39,7 @@ object TickTimers : Module(
 
     private val goldorHud: HudElement by TextHUD("Goldor Hud", "Displays a timer for Goldor's Core entrance opening.", example = { formatTimer(35, 60, "§7Tick:") }) {
         when {
-            goldorStartTime >= 0 && startTimer -> formatTimer(goldorStartTime, 64, "§aStart:")
+            goldorStartTime >= 0 && startTimer -> formatTimer(goldorStartTime, GOLDOR_START_DELAY, "§aStart:")
             goldorTickTime >= 0 -> formatTimer(goldorTickTime, 60, "§7Tick:")
             else -> null
         }
@@ -112,7 +114,7 @@ object TickTimers : Module(
                     goldorTickStart = -1
                 }
                 message.matches(stormEndRegex) -> {
-                    goldorStartEnd = ServerTick.now + 64
+                    goldorStartEnd = ServerTick.now + GOLDOR_START_DELAY
                     padStart = -1
                     stormStart = -1
                 }

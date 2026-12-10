@@ -12,6 +12,7 @@ import com.odtheking.odin.clickgui.ui.components.Icon
 import com.odtheking.odin.clickgui.ui.components.SWITCH_HEIGHT
 import com.odtheking.odin.clickgui.ui.components.Switch
 import com.odtheking.odin.features.Module
+import com.odtheking.odin.utils.ui.compose.watch
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.resources.Identifier
 
@@ -41,7 +42,7 @@ class HUDSetting(
     @Composable
     override fun Content() {
         SettingRow {
-            if (toggleable) Switch(hud.enabled, onClick = { hud.enabled = !hud.enabled })
+            if (toggleable) Switch(watch { hud.enabled }, onClick = { hud.enabled = !hud.enabled })
             Icon(MOVEMENT, SWITCH_HEIGHT, onClick = { mc.setScreenAndShow(HudManager) })
         }
     }

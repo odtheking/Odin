@@ -55,7 +55,7 @@ object HypixelData {
 
         val inventoryApi get() = inventory?.eChestContents?.data?.isNotEmpty() == true
 
-        val assumedMagicalPower get() = magicalPower.takeUnless { it == 0 } ?: (currentTunings.values.sum() * 10)
+        val assumedMagicalPower: Int? get() = if (inventoryApi) magicalPower else accessoryBagStorage.highestMagicalPower
 
         private fun calculateMagicalPower(): Int {
             val talismans = inventory?.bagContents?.get("talisman_bag")?.itemStacks ?: return 0
@@ -152,6 +152,8 @@ object HypixelData {
 
     data class AccessoryBagStorage(
         val tuning: TuningData = TuningData(),
+        @SerializedName("highest_magical_power")
+        val highestMagicalPower: Int? = null,
     )
 
     data class TuningData(

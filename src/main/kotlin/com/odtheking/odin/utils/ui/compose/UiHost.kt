@@ -24,6 +24,7 @@ class UiHost(content: @Composable () -> Unit) {
     private var pressed: UiNode? = null
     private var settling = true
     val dismissListeners = ArrayList<() -> Unit>()
+    internal val watchers = ArrayList<Watcher<*>>()
 
     var scale = 1f
 
@@ -43,6 +44,7 @@ class UiHost(content: @Composable () -> Unit) {
         Motion.frameNanos = System.nanoTime()
         Motion.settling = settling
 
+        for (i in watchers.indices) watchers[i].poll()
         Snapshot.sendApplyNotifications()
         drain()
         if (clock.hasAwaiters) {
@@ -183,6 +185,31 @@ fun OnDismiss(action: () -> Unit) {
     }
 }
 
+@Composable
+fun <T> watch(read: () -> T): T {
+    val host = LocalHost.current
+    val watcher = remember { Watcher(read) }
+    watcher.read = read
+    DisposableEffect(host, watcher) {
+        host.watchers += watcher
+        onDispose { host.watchers -= watcher }
+    }
+    return watcher.state.value
+}
+
+internal class Watcher<T>(var read: () -> T) {
+    private var last = read()
+    val state = mutableStateOf(last)
+
+    fun poll() {
+        val value = read()
+        if (value != last) {
+            last = value
+            state.value = value
+        }
+    }
+}
+
 object Overlay {
     private val queue = ArrayList<(GuiGraphicsExtractor) -> Unit>()
 
@@ -200,7 +227,7 @@ object Overlay {
 }
 
 class InteractionSource {
-    var hovered by mutableStateOf(false)
+    var hovered = false
         internal set
 }
 

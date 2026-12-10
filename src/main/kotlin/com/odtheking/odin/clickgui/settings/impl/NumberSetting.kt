@@ -55,7 +55,7 @@ class NumberSetting<E>(
     private val minimum = range.start
     private val maximum = range.endInclusive
 
-    private var current by mutableStateOf(default)
+    private var current = default
 
     override var value: E
         get() = current
@@ -91,7 +91,7 @@ class NumberSetting<E>(
     override fun Content() {
         Column {
             SettingRow(height = 18) { Text({ display }) }.clickable {}
-            Slider(percent, { percent = it }).size(GuiTheme.INNER_WIDTH, 11).offset({ GuiTheme.PADDING })
+            Slider(watch { percent }, { percent = it }).size(GuiTheme.INNER_WIDTH, 11).offset({ GuiTheme.PADDING })
         }
             .onKey { event ->
                 val steps = when (event.key) {
