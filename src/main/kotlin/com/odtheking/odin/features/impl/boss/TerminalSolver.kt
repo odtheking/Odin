@@ -43,7 +43,7 @@ object TerminalSolver : Module(
     val melodyTermSize by NumberSetting("Melody Size", 1.5f, 1.0..3.0, 0.1, desc = "The size of the melody terminal GUI.").withDependency { !cancelMelodySolver && solverSettings && renderType == RenderType.CUSTOM_GUI }
     val rubixMode by SelectorSetting("Rubix Mode", RubixMode.FEWEST_CLICKS, desc = "Whether the rubix solver should mix in right clicks for the fewest clicks overall, or stick to left clicks only.").withDependency { solverSettings }
 
-    val endTermProtTime by NumberSetting("End Term Prot Time", 350, 0..600, 10, unit = "ms", desc = "The minimum time after opening a terminal before the final click is allowed through.")
+    val endTermProtTime by NumberSetting("Final Click Prot Time", 350, 0..600, 10, unit = "ms", desc = "The minimum time after opening a terminal before the final click is allowed through.")
 
     private val showColors by DropdownSetting("Color Settings", desc = "Color options for the terminal solver.")
     val backgroundColor by ColorSetting("Background", Colors.gray26.withAlpha(0.5f), true, desc = "Background color of the terminal solver.").withDependency { showColors }

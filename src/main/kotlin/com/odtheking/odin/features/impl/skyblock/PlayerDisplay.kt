@@ -43,7 +43,6 @@ object PlayerDisplay : Module(
 
     private val showIcons by BooleanSetting("Show Icons", true, desc = "Shows icons indicating what the number means.")
 
-    // Colors are settings, so these use HUD (read every frame) rather than TextHUD (fixed color).
     private val healthColor by ColorSetting("Health Color", Colors.MINECRAFT_RED, true, "The color of the health text.")
     private val healthHud by HUD("Health HUD", "Displays the player's health.", example = { textDim(generateText(3000, 4000, "❤"), 0, 0, healthColor) }) {
         if (LocationUtils.isInSkyblock && ActionBarListener.currentHealth != 0 && ActionBarListener.maxHealth != 0)

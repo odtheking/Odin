@@ -13,7 +13,7 @@ import com.odtheking.odin.utils.toFixed
 
 object TickTimers : Module(
     name = "Tick Timers",
-    description = "Displays timers for Necron, Goldor, Storm, Outbounds, Secrets and time lost to server lag."
+    description = "Displays timers for Necron, Goldor, Storm, Outbounds and time lost to server lag."
 ) {
     private val displayInTicks by BooleanSetting("Display in Ticks", false, desc = "Display the timers in ticks instead of seconds.")
     private val symbolDisplay by BooleanSetting("Display Symbol", true, desc = "Displays s or t after the timers.")
@@ -26,7 +26,6 @@ object TickTimers : Module(
     private val stormPyRegex = Regex("^\\[BOSS] Storm: (ENERGY HEED MY CALL|THUNDER LET ME BE YOUR CATALYST)!$")
     private val professorFireFreezeRegex = Regex("^\\[BOSS] The Professor: Oh\\? You found my Guardians' one weakness\\?$")
 
-    // Every timer stores the server tick it started or ends on (-1 = inactive); the old countdown values are derived from it.
     private fun left(endTick: Long) = if (endTick < 0) -1 else (endTick - ServerTick.now).toInt()
     private fun cycle(startTick: Long, period: Int) = if (startTick < 0) -1 else (startTick - ServerTick.now).mod(period)
 
@@ -87,7 +86,6 @@ object TickTimers : Module(
         }
     }
 
-    // Real time minus server time (ticks * 50ms) since the first tick in this world, sampled as each tick arrives.
     private var lagStartTick = -1L
     private var lagStartMs = 0L
     @Volatile private var lagMs = 0L

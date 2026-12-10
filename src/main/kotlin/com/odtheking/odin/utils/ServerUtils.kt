@@ -35,7 +35,6 @@ object ServerUtils {
         val count = tpsCount
         if (count == 0) return "Current: ${averageTps.toFixed(1)}"
 
-        // The ring buffer fills from index 0, so the first `count` slots are the recorded samples.
         var max = Float.NEGATIVE_INFINITY
         var min = Float.POSITIVE_INFINITY
         var sum = 0f
