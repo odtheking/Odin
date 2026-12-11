@@ -65,6 +65,6 @@ object BeamsSolver {
         currentLanternPairs.clear()
     }
 
-    private val colors = listOf(Colors.MINECRAFT_DARK_RED, Colors.MINECRAFT_GREEN, Colors.MINECRAFT_LIGHT_PURPLE, Colors.MINECRAFT_DARK_AQUA, Colors.MINECRAFT_YELLOW, Colors.MINECRAFT_GOLD, Colors.WHITE, Colors.MINECRAFT_DARK_PURPLE)
+    private val colors = listOf(Colors.MINECRAFT_DARK_RED, Colors.MINECRAFT_GREEN, Colors.MINECRAFT_LIGHT_PURPLE, Colors.MINECRAFT_DARK_AQUA, Colors.MINECRAFT_YELLOW, Colors.MINECRAFT_GOLD, Colors.WHITE, Colors.MINECRAFT_DARK_PURPLE, Colors.MINECRAFT_BLUE, Colors.MINECRAFT_AQUA, Colors.MINECRAFT_DARK_GREEN)
 }
 
