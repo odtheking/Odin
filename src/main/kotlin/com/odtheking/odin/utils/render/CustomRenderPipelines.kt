@@ -1,9 +1,12 @@
 package com.odtheking.odin.utils.render
 
+import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.renderpearl.api.pipeline.*
+import net.minecraft.client.renderer.RenderPassLayouts
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.oit.OitPipelineSet
+import net.minecraft.client.renderer.pipeline.RenderPipelines
 import net.minecraft.resources.Identifier
 import java.util.*
 
@@ -12,47 +15,52 @@ object CustomRenderPipelines {
     private val DEPTH_WRITE = DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true)
     private val TRANSLUCENT = ColorTargetState(BlendFunction.TRANSLUCENT)
 
-    val LINES_TRANSLUCENT_DEPTH: RenderPipeline = RenderPipelines.register(
+    val LINES_TRANSLUCENT_DEPTH = RenderPipelines.precompiled(
         RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
             .withDepthStencilState(DEPTH_WRITE)
             .withColorTargetState(TRANSLUCENT)
             .withLocation("odin/lines_translucent_depth")
-            .build()
+            .build(),
+        RenderPassLayouts.COLOR_DEPTH
     )
 
-    val LINES_ESP: RenderPipeline = RenderPipelines.register(
+    val LINES_ESP = RenderPipelines.precompiled(
         RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
             .withDepthStencilState(NO_DEPTH)
             .withColorTargetState(ColorTargetState.DEFAULT)
             .withLocation("odin/lines_esp")
-            .build()
+            .build(),
+        RenderPassLayouts.COLOR_DEPTH
     )
 
-    val LINES_TRANSLUCENT_ESP: RenderPipeline = RenderPipelines.register(
+    val LINES_TRANSLUCENT_ESP = RenderPipelines.precompiled(
         RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
             .withDepthStencilState(NO_DEPTH)
             .withColorTargetState(TRANSLUCENT)
             .withLocation("odin/lines_translucent_esp")
-            .build()
+            .build(),
+        RenderPassLayouts.COLOR_DEPTH
     )
 
-    val QUADS_OPAQUE: RenderPipeline = RenderPipelines.register(
+    val QUADS_OPAQUE = RenderPipelines.precompiled(
         RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
             .withDepthStencilState(DEPTH_WRITE)
             .withCull(false)
             .withLocation("odin/quads_opaque")
-            .build()
+            .build(),
+        RenderPassLayouts.COLOR_DEPTH
     )
 
-    val QUADS_ESP: RenderPipeline = RenderPipelines.register(
+    val QUADS_ESP = RenderPipelines.precompiled(
         RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
             .withDepthStencilState(NO_DEPTH)
             .withCull(false)
             .withLocation("odin/quads_esp")
-            .build()
+            .build(),
+        RenderPassLayouts.COLOR_DEPTH
     )
 
-    val QUADS_TRANSLUCENT: RenderPipeline = RenderPipelines.register(
+    val QUADS_TRANSLUCENT = RenderPipelines.precompiled(
         RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
             .withDepthStencilState(DEPTH_WRITE)
             .withColorTargetState(TRANSLUCENT)
@@ -60,16 +68,18 @@ object CustomRenderPipelines {
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withLocation("odin/quads_translucent")
-            .build()
+            .build(),
+        RenderPassLayouts.COLOR_DEPTH
     )
 
-    val QUADS_TRANSLUCENT_ESP: RenderPipeline = RenderPipelines.register(
+    val QUADS_TRANSLUCENT_ESP = RenderPipelines.precompiled(
         RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
             .withDepthStencilState(NO_DEPTH)
             .withColorTargetState(TRANSLUCENT)
             .withCull(false)
             .withLocation("odin/quads_translucent_esp")
-            .build()
+            .build(),
+        RenderPassLayouts.COLOR_DEPTH
     )
 
     val OIT_LINES_ESP: OitPipelineSet = RenderPipelines.register(
