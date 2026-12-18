@@ -8,7 +8,6 @@ import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.*
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
-import net.minecraft.sounds.SoundEvents
 
 object Ragnarock : Module(
     name = "Ragnarock",
@@ -27,8 +26,10 @@ object Ragnarock : Module(
         }
 
         onReceive<ClientboundSoundPacket> {
-            if (pitch == 1.4920635f && mc.player?.mainHandItem?.itemId == "RAGNAROCK_AXE" &&
-                SoundEvents.WOLF_SOUNDS.entries.any { it.value.adultSounds.deathSound.value().location == sound.value().location }
+            if (
+                pitch == 1.4920635f &&
+                mc.player?.mainHandItem?.itemId == "RAGNAROCK_AXE" &&
+                sound.value().location.toString()=="hypixel_skyblock:mob.wolf_howl1"
             ) {
                 if (castAlert) alert("§aCasted Rag")
                 val strengthGained = ((mc.player?.mainHandItem?.strength ?: return@onReceive) * 1.5).toInt()

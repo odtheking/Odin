@@ -2,12 +2,15 @@ package com.odtheking.odin.features.impl.skyblock
 
 import com.mojang.blaze3d.platform.InputConstants
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
+import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.DropdownSetting
 import com.odtheking.odin.clickgui.settings.impl.KeybindSetting
 import com.odtheking.odin.events.ScreenEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.clickSlot
+import com.odtheking.odin.utils.createSoundSettings
+import com.odtheking.odin.utils.playSoundSettings
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 
 object LoadoutKeybinds : Module(
@@ -17,6 +20,10 @@ object LoadoutKeybinds : Module(
 ) {
     private val nextPageKeybind by KeybindSetting("Next Page", InputConstants.KEY_RIGHT, desc = "Keybind to go to the next page in the loadout.")
     private val previousPageKeybind by KeybindSetting("Previous Page", InputConstants.KEY_LEFT, desc = "Keybind to go to the previous page in the loadout.")
+
+    private val soundDropdown by DropdownSetting("Sounds", desc = "")
+    private val doSound by BooleanSetting("Sound On Swap", false, "Plays a sound when you swap loadouts").withDependency { soundDropdown }
+    private val sound = createSoundSettings("Sound", "entity.experience_orb.pickup") { soundDropdown }
 
     private val advanced by DropdownSetting("Show Settings", desc = "Shows keybinds to equip each loadout slot directly.")
     private val loadout1 by KeybindSetting("Loadout 1", InputConstants.KEY_1, desc = "Keybind to equip the first loadout slot.").withDependency { advanced }
@@ -69,6 +76,7 @@ object LoadoutKeybinds : Module(
         }
 
         mc.player?.clickSlot(index)
+        if (doSound) playSoundSettings(sound())
         return true
     }
 }

@@ -14,7 +14,6 @@ import com.odtheking.odin.utils.playSoundSettings
 import com.odtheking.odin.utils.render.BoxStyle
 import com.odtheking.odin.utils.render.drawStyledBox
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
-import net.minecraft.client.gui.screens.Screen
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.AABB
 import java.util.concurrent.CopyOnWriteArrayList
@@ -38,8 +37,6 @@ object SecretClicked : Module(
     private val soundSettings = createSoundSettings("Chime Sound", "entity.blaze.hurt") { chimeDropdownSetting && chime }
     private val chimeInBoss by BooleanSetting("Chime In Boss", false, desc = "Prevent playing the sound if in boss room.").withDependency { chimeDropdownSetting && chime }
 
-    private val closeOnInput by BooleanSetting("Close Chest On Input", false, desc = "Closes a secret chest when you press any key or mouse button while it is open.")
-
     private data class Secret(val aabb: AABB, var locked: Boolean = false)
     private val clickedSecretsList = CopyOnWriteArrayList<Secret>()
     private var lastPlayed = System.currentTimeMillis()
@@ -48,14 +45,6 @@ object SecretClicked : Module(
         on<SecretPickupEvent.Interact> {
             secretBox(blockPos)
             secretChime()
-        }
-
-        on<ScreenEvent.KeyPress> {
-            if (closeSecretChest(screen)) cancel()
-        }
-
-        on<ScreenEvent.MouseClick> {
-            if (closeSecretChest(screen)) cancel()
         }
 
         on<SecretPickupEvent.Bat> {
@@ -83,12 +72,6 @@ object SecretClicked : Module(
         on<LevelEvent.Load> {
             clickedSecretsList.clear()
         }
-    }
-
-    private fun closeSecretChest(screen: Screen): Boolean {
-        if (!closeOnInput) return false
-        screen.onClose()
-        return true
     }
 
     private fun secretChime() {
