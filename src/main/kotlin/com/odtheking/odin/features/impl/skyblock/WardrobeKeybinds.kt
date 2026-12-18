@@ -9,7 +9,9 @@ import com.odtheking.odin.events.ScreenEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.clickSlot
+import com.odtheking.odin.utils.createSoundSettings
 import com.odtheking.odin.utils.modMessage
+import com.odtheking.odin.utils.playSoundSettings
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 
 object WardrobeKeybinds : Module(
@@ -21,6 +23,10 @@ object WardrobeKeybinds : Module(
     private val previousPageKeybind by KeybindSetting("Previous Page", InputConstants.KEY_LEFT, desc = "Keybind to go to the previous page in the wardrobe.")
     private val unequipKeybind by KeybindSetting("Unequip", InputConstants.UNKNOWN, desc = "Keybind to unequip the currently equipped item in the wardrobe.")
     private val disallowUnequippingEquipped by BooleanSetting("Disable Unequip", desc = "Prevents unequipping equipped set.")
+
+    private val soundDropdown by DropdownSetting("Sounds", desc = "")
+    private val doSound by BooleanSetting("Sound On Swap", false, "Plays a sound when you swap loadouts").withDependency { soundDropdown }
+    private val sound = createSoundSettings("Sound", "entity.experience_orb.pickup") { soundDropdown }
 
     private val advanced by DropdownSetting("Show Settings", desc = "Shows keybinds to equip each wardrobe slot directly.")
     private val wardrobe1 by KeybindSetting("Wardrobe 1", InputConstants.KEY_1, desc = "Keybind to equip the first wardrobe slot.").withDependency { advanced }
@@ -68,6 +74,7 @@ object WardrobeKeybinds : Module(
         }
         if (disallowUnequippingEquipped && screen.menu.slots[index].item.isEmpty) return false
         mc.player?.clickSlot(index)
+        if (doSound) playSoundSettings(sound())
         return true
     }
 }

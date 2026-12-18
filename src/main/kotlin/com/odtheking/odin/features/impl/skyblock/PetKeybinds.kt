@@ -9,8 +9,10 @@ import com.odtheking.odin.events.ScreenEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.clickSlot
+import com.odtheking.odin.utils.createSoundSettings
 import com.odtheking.odin.utils.loreString
 import com.odtheking.odin.utils.modMessage
+import com.odtheking.odin.utils.playSoundSettings
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 
 object PetKeybinds : Module(
@@ -22,8 +24,12 @@ object PetKeybinds : Module(
     private val previousPageKeybind by KeybindSetting("Previous Page", InputConstants.UNKNOWN, "Goes to the previous page.")
     private val nounequip by BooleanSetting("Disable Unequip", false, desc = "Prevents using a pets keybind to unequip a pet. Does not prevent unequip keybind or normal clicking.")
     private val closeIfAlreadyEquipped by BooleanSetting("Close If Equipped", false, "If the pet is already equipped, closes the Pets menu instead.")
-    private val advanced by DropdownSetting("Show Settings", desc = "Shows keybinds to equip each pet directly.")
 
+    private val soundDropdown by DropdownSetting("Sounds", desc = "")
+    private val doSound by BooleanSetting("Sound On Swap", false, "Plays a sound when you swap loadouts").withDependency { soundDropdown }
+    private val sound = createSoundSettings("Sound", "entity.experience_orb.pickup") { soundDropdown }
+
+    private val advanced by DropdownSetting("Show Settings", desc = "Shows keybinds to equip each pet directly.")
     private val pet1 by KeybindSetting("Pet 1", InputConstants.KEY_1, "Pet 1 on the list.").withDependency { advanced }
     private val pet2 by KeybindSetting("Pet 2", InputConstants.KEY_2, "Pet 2 on the list.").withDependency { advanced }
     private val pet3 by KeybindSetting("Pet 3", InputConstants.KEY_3, "Pet 3 on the list.").withDependency { advanced }
@@ -75,6 +81,7 @@ object PetKeybinds : Module(
         }
 
         mc.player?.clickSlot(index)
+        if (doSound) playSoundSettings(sound())
         return true
     }
 }
