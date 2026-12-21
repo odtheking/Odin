@@ -54,26 +54,31 @@ object BloodCamp : Module(
     private var firstSpawns = true
 
     init {
+        on<EntityEvent.Add> {
+            val entity = entity as? ArmorStand ?: return@on
+            if (DungeonUtils.inClear && isNearWatcher(entity)) lastServerPos[entity] = entity.position()
+        }
+
         on<EntityEvent.Move> {
-            if (newPos == Vec3.ZERO || newPos == entity.position() || !DungeonUtils.inClear) return@on
+            if (newPos == Vec3.ZERO || !DungeonUtils.inClear) return@on
 
             val entity = entity as? ArmorStand ?: return@on
-            if (currentWatcherEntity?.let { it.distanceTo(entity) <= 20 } != true) return@on
+            if (!isNearWatcher(entity)) return@on
+
+            val prevPos = lastServerPos.put(entity, newPos) ?: entity.position()
+            if (newPos == entity.position()) return@on
+            if (newPos.x == prevPos.x && newPos.z == prevPos.z) return@on
 
             val data = entityDataMap[entity] ?: run {
                 val head = entity.getItemBySlot(EquipmentSlot.HEAD)
                 if (head.item != Items.PLAYER_HEAD || head.texture !in allowedMobSkulls) return@on
-                EntityData(newPos, currentTickTime, firstSpawns).also { entityDataMap[entity] = it }
+                EntityData(prevPos, newPos, currentTickTime, firstSpawns).also { entityDataMap[entity] = it }
             }
 
             val totalDelta = newPos.subtract(data.startVector)
             val endpoint = data.startVector.add((if (totalDelta.lengthSqr() > 0) totalDelta.normalize() else Vec3.ZERO).scale(if (data.firstSpawns) 16.1 else 11.9))
             val timeTook = currentTickTime - data.started
-            val speedVectors = Vec3(
-                (newPos.x - data.startVector.x) / timeTook,
-                (newPos.y - data.startVector.y) / timeTook,
-                (newPos.z - data.startVector.z) / timeTook
-            )
+            val speedVectors = if (timeTook > 0) newPos.subtract(data.firstSeen).scale(1.0 / timeTook) else Vec3.ZERO
 
             renderDataMap.getOrPut(entity) { RenderEData(newPos, endpoint, currentTickTime, speedVectors) }.apply {
                 lastEndVector = endVector
@@ -105,6 +110,7 @@ object BloodCamp : Module(
             (entity as? ArmorStand)?.let {
                 entityDataMap.remove(it)
                 renderDataMap.remove(it)
+                lastServerPos.remove(it)
             }
             if (entity.id == currentWatcherEntity?.id) currentWatcherEntity = null
         }
@@ -113,6 +119,7 @@ object BloodCamp : Module(
             currentWatcherEntity = null
             entityDataMap.clear()
             renderDataMap.clear()
+            lastServerPos.clear()
             firstSpawns = true
             moveTick = 0L
         }
@@ -174,9 +181,14 @@ object BloodCamp : Module(
     private val entityDataMap = HashMap<ArmorStand, EntityData>()
     private data class EntityData(
         val startVector: Vec3,
+        val firstSeen: Vec3,
         val started: Long,
         var firstSpawns: Boolean = true,
     )
+
+    private val lastServerPos = HashMap<ArmorStand, Vec3>()
+
+    private fun isNearWatcher(entity: ArmorStand) = currentWatcherEntity?.let { it.distanceTo(entity) <= 20 } == true
 
     private fun getTime(firstSpawn: Boolean, timeTook: Long) = (if (firstSpawn) 2000 else 0) + (tick * 50) - timeTook + offset
 
