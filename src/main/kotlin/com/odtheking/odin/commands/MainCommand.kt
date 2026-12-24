@@ -76,6 +76,14 @@ val mainCommand = Commodore("odin", "od") {
     }
 
     literal("paul") {
+        runs {
+            val type=when(DungeonUtils.paulOverride){
+                true -> "§fon"
+                false -> "§foff"
+                null -> "§fauto"
+            }
+            modMessage("§aPaul bonus is currently ${type}§a.")
+        }
         literal("auto").runs {
             DungeonUtils.paulOverride = null
             modMessage("§aPaul bonus set to §fauto§a.")

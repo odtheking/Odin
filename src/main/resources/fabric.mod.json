@@ -33,6 +33,10 @@
     "minecraft": "${minecraft_version_range}",
     "fabric-language-kotlin": "~${fabric_kotlin_version}"
   },
+  "breaks": {
+    "adm": "*",
+    "engineerclient": "*"
+  },
   "custom": {
     "modmenu": {
       "links": {
