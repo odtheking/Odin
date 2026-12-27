@@ -15,3 +15,4 @@ accessible field net/minecraft/world/item/component/CustomData tag Lnet/minecraf
 accessible field net/minecraft/world/level/block/StainedGlassPaneBlock color Lnet/minecraft/world/item/DyeColor;
 accessible method net/minecraft/client/gui/screens/inventory/AbstractRecipeBookScreen getHoveredSlot ()Lnet/minecraft/client/gui/components/inventory/SlotWidget;
 accessible method net/minecraft/client/renderer/pipeline/RenderPipelines precompiled (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout;[Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout;)Lcom/mojang/blaze3d/pipeline/RenderPipeline;
+accessible field net/minecraft/client/renderer/pipeline/RenderPipelines OIT_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;

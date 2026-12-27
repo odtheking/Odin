@@ -2,6 +2,8 @@ package com.odtheking.odin.utils.ui.compose
 
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.Snapshot
+import com.odtheking.odin.utils.mouseX
+import com.odtheking.odin.utils.mouseY
 import kotlinx.coroutines.*
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.input.CharacterEvent
@@ -40,7 +42,7 @@ class UiHost(content: @Composable () -> Unit) {
         }
     }
 
-    fun render(graphics: GuiGraphicsExtractor, width: Int, height: Int, mouseX: Int, mouseY: Int) {
+    fun render(graphics: GuiGraphicsExtractor, width: Int, height: Int) {
         Motion.frameNanos = System.nanoTime()
         Motion.settling = settling
 
@@ -54,8 +56,9 @@ class UiHost(content: @Composable () -> Unit) {
 
         this.width = (width / scale).toInt()
         this.height = (height / scale).toInt()
-        Pointer.x = (mouseX / scale).toInt()
-        Pointer.y = (mouseY / scale).toInt()
+
+        Pointer.x = (mouseX() / scale).toInt()
+        Pointer.y = (mouseY() / scale).toInt()
         root.measure()
         root.width = this.width
         root.height = this.height

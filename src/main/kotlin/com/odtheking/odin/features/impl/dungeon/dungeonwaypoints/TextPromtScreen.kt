@@ -16,7 +16,7 @@ class TextPromptScreen(val promptTitle: String) : OdinScreen(Component.literal(p
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick)
-        ui.render(graphics, width, height, mouseX, mouseY)
+        ui.render(graphics, width, height)
     }
 
     override fun removed() {

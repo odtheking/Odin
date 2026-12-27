@@ -10,6 +10,8 @@ import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.clickSlot
 import com.odtheking.odin.utils.modMessage
+import com.odtheking.odin.utils.mouseX
+import com.odtheking.odin.utils.mouseY
 import com.odtheking.odin.utils.render.drawLine
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.world.inventory.ContainerInput
@@ -92,7 +94,7 @@ object SlotBinds : Module(
                 slot.x + screen.leftPos + 8 to slot.y + screen.topPos + 8
             }
 
-            val (endX, endY) = previousSlot?.let { mouseX to mouseY } ?: boundSlot?.let { slot ->
+            val (endX, endY) = previousSlot?.let { mouseX() to mouseY() } ?: boundSlot?.let { slot ->
                 screen.menu.getSlot(slot).let { it.x + screen.leftPos + 8 to it.y + screen.topPos + 8 }
             } ?: return@on
 

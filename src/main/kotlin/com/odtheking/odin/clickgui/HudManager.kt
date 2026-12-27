@@ -5,6 +5,8 @@ import com.odtheking.odin.OdinMod.mc
 import com.odtheking.odin.clickgui.settings.impl.HudElement
 import com.odtheking.odin.features.ModuleManager.hudSettingsCache
 import com.odtheking.odin.utils.Colors
+import com.odtheking.odin.utils.mouseX
+import com.odtheking.odin.utils.mouseY
 import com.odtheking.odin.utils.ui.compose.UiHost
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.input.KeyEvent
@@ -19,16 +21,16 @@ object HudManager : OdinScreen(Component.literal("HUD Manager")) {
         HudLayer.settle()
     }
 
-    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, deltaTicks)
+    override fun extractRenderState(graphics: GuiGraphicsExtractor,mouseX: Int,mouseY: Int,partialTick: Float) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick)
 
-        HudLayer.render(guiGraphics, mouseX, mouseY)
+        HudLayer.render(graphics, mouseX, mouseY)
 
         HudLayer.hovered(mouseX, mouseY)?.let { setting ->
             val element = setting.hud
             val labelX = element.x + element.scaledWidth + LABEL_GAP
-            guiGraphics.text(font, setting.name, labelX, element.y, Colors.WHITE.rgba, true)
-            guiGraphics.textWithWordWrap(
+            graphics.text(font, setting.name, labelX, element.y, Colors.WHITE.rgba, true)
+            graphics.textWithWordWrap(
                 font, Component.literal(setting.description),
                 labelX, element.y + font.lineHeight + 1, LABEL_WIDTH, Colors.WHITE.rgba
             )
@@ -36,8 +38,7 @@ object HudManager : OdinScreen(Component.literal("HUD Manager")) {
     }
 
     override fun keyPressed(event: KeyEvent): Boolean {
-        val (mouseX, mouseY) = mousePosition()
-        HudLayer.hovered(mouseX, mouseY)?.let { setting ->
+        HudLayer.hovered(mouseX(), mouseY())?.let { setting ->
             val element = setting.hud
             when (event.key) {
                 InputConstants.KEY_EQUALS -> resize(element, KEY_STEP)
@@ -69,11 +70,6 @@ object HudManager : OdinScreen(Component.literal("HUD Manager")) {
 
     private fun resize(element: HudElement, amount: Float) {
         element.scale = (element.scale + amount).coerceIn(HudElement.MIN_SCALE, HudElement.MAX_SCALE)
-    }
-
-    private fun mousePosition(): Pair<Int, Int> {
-        return (mc.mouseHandler.getScaledXPos(mc.window)).toInt() to (mc.mouseHandler.getScaledYPos(mc.window)).toInt()
-        //maybe? this could def be wrong
     }
 
     private const val LABEL_GAP = 10

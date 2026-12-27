@@ -3,15 +3,15 @@ package com.odtheking.odin.utils.render
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.VertexConsumer
+import com.mojang.blaze3d.vertex.VertexFormat
 import com.mojang.renderpearl.api.GpuFormat
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.textures.FilterMode
-import com.mojang.renderpearl.api.vertex.VertexFormat
 import com.odtheking.odin.OdinMod.mc
 import com.odtheking.odin.utils.render.CustomRenderPipelines.PIPELINE_ROUND_RECT
 import com.odtheking.odin.utils.render.CustomRenderPipelines.PIPELINE_ROUND_RECT_SHADOW
 import com.odtheking.odin.utils.render.CustomRenderPipelines.PIPELINE_ROUND_RECT_TEXTURED
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState
@@ -66,7 +66,7 @@ object RoundedRectRenderer {
         x0: Float, y0: Float, x1: Float, y1: Float,
         topLeftColor: Int, topRightColor: Int, bottomRightColor: Int, bottomLeftColor: Int,
         corners: Corners, edgeWidth: Float, padding: Float,
-        pipeline: RenderPipeline, textureSetup: TextureSetup,
+        pipeline: GuiPipeline, textureSetup: TextureSetup,
         clip: ScreenRectangle?
     ) {
         if ((topLeftColor or topRightColor or bottomRightColor or bottomLeftColor) and ALPHA_MASK == 0) return
@@ -112,7 +112,7 @@ object RoundedRectRenderer {
     private fun textureSetup(texture: Identifier?): TextureSetup {
         if (texture == null) return NO_TEXTURE
 
-        val view = mc.textureManager.getTexture(texture).textureView
+        val view = mc.textureManager.getTexture(texture).textureView()
         return TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))
     }
 
@@ -142,13 +142,13 @@ object RoundedRectRenderer {
         private val packedHalfWidth: Int, private val packedHalfHeight: Int,
         private val packedRadiiTop: Int, private val packedRadiiBottom: Int,
         private val edgeWidth: Float,
-        private val pipeline: RenderPipeline,
+        private val pipeline: GuiPipeline,
         private val textureSetup: TextureSetup,
         private val scissorArea: ScreenRectangle?,
         private val bounds: ScreenRectangle?
     ) : GuiElementRenderState {
 
-        override fun pipeline() = pipeline
+        override fun pipeline()= pipeline
         override fun textureSetup(): TextureSetup = textureSetup
         override fun scissorArea() = scissorArea
         override fun bounds() = bounds

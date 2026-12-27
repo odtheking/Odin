@@ -34,7 +34,7 @@ class ClickGUI(panels: List<Panel>) : OdinScreen(Component.literal("Click GUI"))
     }
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        ui.render(graphics, width, height, mouseX, mouseY)
+        ui.render(graphics, width, height)
         super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }
 

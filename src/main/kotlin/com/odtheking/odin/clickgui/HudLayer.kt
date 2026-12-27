@@ -22,7 +22,7 @@ object HudLayer {
 
     fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         for (setting in hudSettingsCache) if (setting.isEnabled) setting.drawExample(graphics)
-        ui.render(graphics, mc.window.guiScaledWidth, mc.window.guiScaledHeight, mouseX, mouseY)
+        ui.render(graphics, mc.window.guiScaledWidth, mc.window.guiScaledHeight)
     }
 
     fun settle() = ui.settle()

@@ -70,7 +70,7 @@ open class TermSimGUI(
     }
 
     override fun slotClicked(slotWidget:SlotWidget?,slotId:Int,buttonNum:Int,clickType:ContainerInput) {
-        if (GuiEvent.SlotClick(this, slotId, buttonNum).postAndCatch()) return
+        if (GuiEvent.SlotClick(this, slotId, buttonNum, clickType).postAndCatch()) return
         @Suppress("UNNECESSARY_SAFE_CALL")
         slotWidget?.let { delaySlotClick(it.slot(), buttonNum) }
     }
