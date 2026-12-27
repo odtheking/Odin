@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     id("net.fabricmc.fabric-loom")
     kotlin("jvm")
@@ -12,14 +10,29 @@ version = property("mod_version") as String
 
 repositories {
     mavenCentral()
-    google()
-    maven("https://jitpack.io")
-    maven("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1")
-    maven("https://maven.terraformersmc.com/")
-    maven("https://api.modrinth.com/maven")
+    exclusiveContent {
+        forRepository { google() }
+        filter { includeGroupAndSubgroups("androidx") }
+    }
+    exclusiveContent {
+        forRepository { maven("https://jitpack.io") }
+        filter { includeGroup("com.github.stivais") }
+    }
+    exclusiveContent {
+        forRepository { maven("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1") }
+        filter { includeGroup("me.djtheredstoner") }
+    }
+    exclusiveContent {
+        forRepository { maven("https://maven.terraformersmc.com/") }
+        filter { includeGroup("com.terraformersmc") }
+    }
+    exclusiveContent {
+        forRepository { maven("https://api.modrinth.com/maven") }
+        filter { includeGroup("maven.modrinth") }
+    }
 }
 
-val bundled: Configuration by configurations.creating
+val bundled = configurations.create("bundled")
 configurations.implementation { extendsFrom(bundled) }
 
 dependencies {
@@ -28,7 +41,7 @@ dependencies {
     implementation("net.fabricmc:fabric-language-kotlin:${property("fabric_kotlin_version")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
 
-    runtimeOnly("me.djtheredstoner:DevAuth-fabric:${property("devauth_version")}")
+    localRuntime("me.djtheredstoner:DevAuth-fabric:${property("devauth_version")}")
 
     property("commodore_version").let {
         implementation("com.github.stivais:Commodore:$it")
@@ -48,7 +61,10 @@ dependencies {
 
 configurations.named("include") {
     dependencies.addAllLater(provider {
-        bundled.resolvedConfiguration.resolvedArtifacts.map { project.dependencies.create(it.moduleVersion.id.toString()) }
+        bundled.resolvedConfiguration.resolvedArtifacts
+            .map { it.moduleVersion.id }
+            .filterNot { it.group == "androidx.annotation" || it.group == "org.jspecify" || it.name == "runtime-annotation-jvm" }
+            .map { project.dependencies.create(it.toString()) }
     })
 }
 
@@ -65,6 +81,9 @@ loom {
             "-XX:+AllowEnhancedClassRedefinition",
             "-XX:+IgnoreUnrecognizedVMOptions", // AllowEnhancedClassRedefinition is only available on JBR
         )
+        jvmArguments.add(configurations.compileClasspath.map { classpath ->
+            "-javaagent:${classpath.first { it.name.startsWith("sponge-mixin") }}"
+        })
     }
 
     runConfigs.named("server") {
@@ -72,47 +91,39 @@ loom {
     }
 }
 
-afterEvaluate {
-    loom.runs.named("client") {
-        jvmArguments.add("-javaagent:${configurations.compileClasspath.get().find { it.name.contains("sponge-mixin") }}")
+kotlin {
+    jvmToolchain(25)
+    compilerOptions {
+        freeCompilerArgs.add("-Xlambdas=class") // Commodore reads lambda parameters through kotlin-reflect
     }
+}
+
+java {
+    withSourcesJar()
 }
 
 tasks {
     processResources {
+        val props = listOf(
+            "mod_id", "mod_version", "mod_name", "mod_description", "minecraft_version_range",
+            "loader_version", "fabric_api_version", "fabric_kotlin_version",
+        ).associateWith { providers.gradleProperty(it).get() }
+        inputs.properties(props)
         filesMatching("fabric.mod.json") {
-            expand(getProperties())
-        }
-    }
-
-    compileKotlin {
-        compilerOptions {
-            jvmTarget = JvmTarget.JVM_25
-            freeCompilerArgs.add("-Xlambdas=class") //Commodore
+            expand(props)
         }
     }
 
     compileJava {
-        sourceCompatibility = "25"
-        targetCompatibility = "25"
+        options.release = 25
         options.encoding = "UTF-8"
         options.compilerArgs.addAll(listOf("-Xlint:deprecation", "-Xlint:unchecked"))
     }
 }
 
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(25))
-    }
-    withSourcesJar()
-}
-
 publishing {
     publications {
         create<MavenPublication>("maven") {
-            groupId = "com.odtheking"
-            artifactId = "Odin"
-            version = version
             from(components["java"])
         }
     }
