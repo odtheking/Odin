@@ -1,5 +1,3 @@
-@file:Suppress("unused")
-
 package com.odtheking.odin.features
 
 import com.mojang.blaze3d.platform.InputConstants
@@ -23,7 +21,6 @@ import com.odtheking.odin.features.impl.skyblock.*
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
 import net.fabricmc.loader.api.FabricLoader
-import net.minecraft.client.DeltaTracker
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.resources.Identifier
 import net.minecraft.resources.Identifier.fromNamespaceAndPath
@@ -129,7 +126,7 @@ object ModuleManager {
         config.load()
     }
 
-    fun render(guiGraphics: GuiGraphicsExtractor, tickCounter: DeltaTracker) {
+    fun render(guiGraphics: GuiGraphicsExtractor) {
         if (mc.level == null || mc.player == null || mc.gui.screen() == HudManager) return
 
         for (setting in hudSettingsCache) if (setting.isEnabled) setting.draw(guiGraphics)
