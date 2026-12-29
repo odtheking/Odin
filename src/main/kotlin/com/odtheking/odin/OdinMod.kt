@@ -10,7 +10,7 @@ import com.odtheking.odin.features.ModuleManager
 import com.odtheking.odin.features.impl.dungeon.map.DungeonScan
 import com.odtheking.odin.features.impl.render.ClickGUIModule
 import com.odtheking.odin.features.impl.render.Shenanigans
-import com.odtheking.odin.utils.IrisCompatability
+//import com.odtheking.odin.utils.IrisCompatability
 import com.odtheking.odin.utils.ServerUtils
 import com.odtheking.odin.utils.handlers.TickTasks
 import com.odtheking.odin.utils.render.ItemStateRenderer
@@ -82,7 +82,7 @@ object OdinMod : ClientModInitializer {
             ActionBarListener, ServerUtils, EventDispatcher,
             DungeonListener, PartyUtils, TerminalUtils,
             DungeonUtils, SplitsManager, DungeonScan,
-            IrisCompatability,
+            //IrisCompatability,
             ModuleManager, CustomGUIImpl, Shenanigans,
         ).forEach { EventBus.subscribe(it) }
 

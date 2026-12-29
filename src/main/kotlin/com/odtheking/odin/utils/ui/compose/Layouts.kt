@@ -86,7 +86,9 @@ fun TextInput(
         box.x = x + TEXT_INSET
         box.y = y + (height - TEXT_HEIGHT) / 2
         box.width = width - TEXT_INSET * 2
-        box.extractRenderState(graphics, Pointer.x, Pointer.y, 0f)
+        box.extractRenderState(graphics)
+        //, Pointer.x, Pointer.y, 0f
+        // uhhhh is this important?
     }
         .height(TEXT_HEIGHT)
         .pointerInput(onDrag = { event -> box.mouseDragged(event, 0.0, 0.0) }) { event ->

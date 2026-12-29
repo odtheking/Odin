@@ -9,8 +9,8 @@ import com.odtheking.odin.utils.*
 import com.odtheking.odin.utils.Color.Companion.darker
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.components.PlayerFaceExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.player.Player
 
@@ -113,7 +113,8 @@ private fun GuiGraphicsExtractor.renderGuess(position: IVec2, colors: Array<Colo
 
 fun GuiGraphicsExtractor.renderIcon(pos: IVec2, identifier: Identifier) {
     val size = MAP_ROOM_SIZE - ROOM_SPACING
-    blit(RenderPipelines.GUI_TEXTURED, identifier, pos.x + 2, pos.z + 2, size.toFloat(), size.toFloat(), size, size, size, size)
+    blit(GuiPipeline.TEXTURED, identifier, pos.x + 2, pos.z + 2, size.toFloat(), size.toFloat(), size, size, size, size)
+    //RenderPipelines.GUI_TEXTURED
 }
 
 fun GuiGraphicsExtractor.renderRoomText(room: DungeonRoom) {
@@ -210,7 +211,8 @@ fun GuiGraphicsExtractor.renderPlayers() {
         }
     } else {
         pose().translate(-0.5f, -0.5f).scale(DungeonMap.playerPointerScale)
-        blit(RenderPipelines.GUI_TEXTURED, marker,-2, -4, 2f, 0f, 5, 7, 8, 8)
+        blit(GuiPipeline.TEXTURED, marker,-2, -4, 2f, 0f, 5, 7, 8, 8)
+        //RenderPipelines.GUI_TEXTURED
     }
     pose().popMatrix()
 }

@@ -60,7 +60,7 @@ class WaypointScreen(private val parent: Screen?) : OdinScreen(Component.literal
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         here = WaypointAreas.current()?.key
         super.extractRenderState(graphics, mouseX, mouseY, partialTick)
-        ui.render(graphics, width, height, mouseX, mouseY)
+        ui.render(graphics, width, height)
     }
 
     override fun keyPressed(event: KeyEvent): Boolean {

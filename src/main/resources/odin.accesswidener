@@ -1,6 +1,6 @@
 accessWidener v2 official
 
-accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen hoveredSlot Lnet/minecraft/world/inventory/Slot;
+#accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen hoveredSlot Lnet/minecraft/world/inventory/Slot;
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen leftPos I
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen topPos I
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
@@ -12,3 +12,7 @@ accessible field net/minecraft/client/player/LocalPlayer xLast D
 accessible field net/minecraft/client/player/LocalPlayer yLast D
 accessible field net/minecraft/client/player/LocalPlayer zLast D
 accessible field net/minecraft/world/item/component/CustomData tag Lnet/minecraft/nbt/CompoundTag;
+accessible field net/minecraft/world/level/block/StainedGlassPaneBlock color Lnet/minecraft/world/item/DyeColor;
+accessible method net/minecraft/client/gui/screens/inventory/AbstractRecipeBookScreen getHoveredSlot ()Lnet/minecraft/client/gui/components/inventory/SlotWidget;
+accessible method net/minecraft/client/renderer/pipeline/RenderPipelines precompiled (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout;[Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout;)Lcom/mojang/blaze3d/pipeline/RenderPipeline;
+accessible field net/minecraft/client/renderer/pipeline/RenderPipelines OIT_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;

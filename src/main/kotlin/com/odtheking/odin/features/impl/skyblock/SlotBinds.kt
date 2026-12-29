@@ -10,6 +10,8 @@ import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.clickSlot
 import com.odtheking.odin.utils.modMessage
+import com.odtheking.odin.utils.mouseX
+import com.odtheking.odin.utils.mouseY
 import com.odtheking.odin.utils.render.drawLine
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.world.inventory.ContainerInput
@@ -47,7 +49,7 @@ object SlotBinds : Module(
     init {
         on<GuiEvent.SlotClick> {
             if (!mc.hasShiftDown() || screen !is InventoryScreen) return@on
-            val clickedSlot = screen.hoveredSlot?.index?.takeIf { it in 5 until 45 } ?: return@on
+            val clickedSlot = screen.hoveredSlot?.slot()?.index?.takeIf { it in 5 until 45 } ?: return@on
             val boundSlot = slotBinds[clickedSlot] ?: return@on
 
             val (from, to) = when {
@@ -62,7 +64,7 @@ object SlotBinds : Module(
 
         on<ScreenEvent.KeyPress> {
             if (screen !is InventoryScreen || input.key != setNewSlotbind.value) return@on
-            val clickedSlot = screen.hoveredSlot?.index?.takeIf { it in 5 until 45 } ?: return@on
+            val clickedSlot = screen.hoveredSlot?.slot()?.index?.takeIf { it in 5 until 45 } ?: return@on
 
             cancel()
             previousSlot?.let { slot ->
@@ -85,14 +87,14 @@ object SlotBinds : Module(
 
         on<GuiEvent.DrawTooltip> {
             val screen = screen as? InventoryScreen ?: return@on
-            val hoveredSlot = screen.hoveredSlot?.index?.takeIf { it in 5 until 45 } ?: return@on
+            val hoveredSlot = screen.hoveredSlot?.slot()?.index?.takeIf { it in 5 until 45 } ?: return@on
             val boundSlot = slotBinds[hoveredSlot]
 
             val (startX, startY) = screen.menu.getSlot(previousSlot ?: hoveredSlot).let { slot ->
                 slot.x + screen.leftPos + 8 to slot.y + screen.topPos + 8
             }
 
-            val (endX, endY) = previousSlot?.let { mouseX to mouseY } ?: boundSlot?.let { slot ->
+            val (endX, endY) = previousSlot?.let { mouseX() to mouseY() } ?: boundSlot?.let { slot ->
                 screen.menu.getSlot(slot).let { it.x + screen.leftPos + 8 to it.y + screen.topPos + 8 }
             } ?: return@on
 

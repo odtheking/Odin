@@ -8,6 +8,7 @@ import com.odtheking.odin.features.impl.boss.TerminalSounds
 import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.playSoundAtPlayer
 import com.odtheking.odin.utils.skyblock.dungeon.terminals.terminalhandler.TerminalHandler
+import net.minecraft.client.gui.components.inventory.SlotWidget
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
@@ -68,10 +69,10 @@ open class TermSimGUI(
         super.onClose()
     }
 
-    override fun slotClicked(slot: Slot, i: Int, j: Int, clickType: ContainerInput) {
-        if (GuiEvent.SlotClick(this, i, j).postAndCatch()) return
+    override fun slotClicked(slotWidget:SlotWidget?,slotId:Int,buttonNum:Int,clickType:ContainerInput) {
+        if (GuiEvent.SlotClick(this, slotId, buttonNum, clickType).postAndCatch()) return
         @Suppress("UNNECESSARY_SAFE_CALL")
-        slot?.let { delaySlotClick(it, j) }
+        slotWidget?.let { delaySlotClick(it.slot(), buttonNum) }
     }
 
     fun clickIndex(index: Int, button: Int) {

@@ -39,7 +39,7 @@ class WaypointPackSelectorScreen(private val parent: Screen?) : OdinScreen(Compo
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick)
-        ui.render(graphics, width, height, mouseX, mouseY)
+        ui.render(graphics, width, height)
     }
 
     override fun removed() {

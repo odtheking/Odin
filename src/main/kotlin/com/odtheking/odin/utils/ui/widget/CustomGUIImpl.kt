@@ -40,7 +40,7 @@ object CustomGUIImpl {
         internal fun render(event: ScreenEvent.Render) {
             event.beforeRender()
             ui.scale = scale()
-            ui.render(event.guiGraphics, event.screen.width, event.screen.height, event.mouseX, event.mouseY)
+            ui.render(event.guiGraphics, event.screen.width, event.screen.height)
         }
 
         internal fun click(event: ScreenEvent.MouseClick) {

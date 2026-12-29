@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class GUIMixin {
 
     @Inject(method = "setScreen", at = @At("TAIL"))
-    private void setScreen(Screen screen, CallbackInfo ci) {
-        if (screen != null) new ScreenEvent.Open(screen).postAndCatch();
+    private void setScreen(Screen newScreen, CallbackInfo ci) {
+        if (newScreen != null) new ScreenEvent.Open(newScreen).postAndCatch();
         else ScreenCloseEvent.INSTANCE.postAndCatch();
     }
 }

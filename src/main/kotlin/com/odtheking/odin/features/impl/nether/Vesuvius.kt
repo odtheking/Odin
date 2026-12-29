@@ -79,7 +79,7 @@ object Vesuvius : Module(
 
         val essenceBonus = (1 + kuudraPetBonus / 100.0) * (1 + lavaLeechBonus / 100.0)
 
-        component.visit({ style, str ->
+        component.visitUnbounded({ style, str ->
             val count = str.count { it == '✪' }
             if (count > 0) {
                 when (style.color) {

@@ -2,11 +2,13 @@ package com.odtheking.odin.utils
 
 import com.odtheking.odin.OdinMod.mc
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
+import net.minecraft.sounds.SoundSource
 import net.minecraft.util.StringUtil
 
 fun playSoundSettings(soundSettings: Triple<String, Float, Float>) {
@@ -16,7 +18,9 @@ fun playSoundSettings(soundSettings: Triple<String, Float, Float>) {
 }
 
 fun playSoundAtPlayer(event: SoundEvent, volume: Float = 1f, pitch: Float = 1f) = mc.execute {
-    mc.soundManager.playDelayed(SimpleSoundInstance.forUI(event, pitch, volume), 0)
+    mc.soundManager.playDelayed(SimpleSoundInstance(event,SoundSource.UI, pitch, volume,SoundInstance.createUnseededRandom(),.0,.0,.0), 0)
+    //SimpleSoundInstance.forUI(event, pitch, volume)
+    //if it works, it works
 }
 
 fun setTitle(title: String) {

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ScreenMixin {
 
     @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"), cancellable = true)
-    private void onRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        if (new ScreenEvent.Render((Screen) (Object) this, graphics, mouseX, mouseY).postAndCatch()) ci.cancel();
+    private void onRender(GuiGraphicsExtractor graphics,CallbackInfo ci) {
+        if (new ScreenEvent.Render((Screen) (Object) this, graphics).postAndCatch()) ci.cancel();
     }
 }

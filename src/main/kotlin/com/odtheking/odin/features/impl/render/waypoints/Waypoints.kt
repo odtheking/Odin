@@ -72,8 +72,8 @@ class Waypoint(
     fun intersects(hitbox: AABB): Boolean {
         if (radius == null) return box.intersects(hitbox)
         if (hitbox.minY < box.minY || hitbox.minY >= box.maxY) return false
-        val dx = Mth.clamp(center.x, hitbox.minX, hitbox.maxX) - center.x
-        val dz = Mth.clamp(center.z, hitbox.minZ, hitbox.maxZ) - center.z
+        val dx = Math.clamp(center.x, hitbox.minX, hitbox.maxX) - center.x
+        val dz = Math.clamp(center.z, hitbox.minZ, hitbox.maxZ) - center.z
         return Mth.lengthSquared(dx, dz) <= radiusSq
     }
 

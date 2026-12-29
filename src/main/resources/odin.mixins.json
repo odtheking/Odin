@@ -1,42 +1,43 @@
 {
-  "required": true,
-  "minVersion": "0.8",
-  "package": "com.odtheking.odin.mixins",
-  "compatibilityLevel": "JAVA_25",
-  "injectors": {
-    "defaultRequire": 1
-  },
-  "client": [
-    "AbstractContainerScreenMixin",
-    "AvatarRendererMixin",
-    "BossBarHealthOverlayMixin",
-    "CameraMixin",
-    "ClientLanguageMixin",
-    "ChatScreenMixin",
-    "ChestRendererMixin",
-    "ClientLevelMixin",
-    "ClientPacketListenerMixin",
-    "EnderDragonRendererMixin",
-    "EntityRendererMixin",
-    "ExperienceBarRendererMixin",
-    "FontMixin",
-    "GUIMixin",
-    "HUDMixin",
-    "KeyBindingMixin",
-    "LocalPlayerMixin",
-    "MinecraftMixin",
-    "MouseHandlerMixin",
-    "MultiPlayerGameModeMixin",
-    "ScreenEffectRendererMixin",
-    "ScreenMixin"
-  ],
-  "mixins": [
-    "AbstractContainerMenuMixin",
-    "ConnectionMixin",
-    "EntityMixin",
-    "LevelChunkMixin",
-    "LivingEntityMixin",
-    "SynchedEntityDataMixin",
-    "YggdrasilSignatureIgnoreMixin"
-  ]
+    "required":true,
+    "minVersion":"0.8",
+    "package":"com.odtheking.odin.mixins",
+    "compatibilityLevel":"JAVA_25",
+    "injectors":{
+        "defaultRequire":1
+    },
+    "client":[
+        "AbstractContainerScreenMixin",
+        "AvatarRendererMixin",
+        "BossBarHealthOverlayMixin",
+        "CameraMixin",
+        "ChatScreenMixin",
+        "ChestRendererMixin",
+        "ClientLanguageMixin",
+        "ClientLevelMixin",
+        "ClientPacketListenerMixin",
+        "EnderDragonRendererMixin",
+        "EntityRendererMixin",
+        "ExperienceBarRendererMixin",
+        "FontMixin",
+        "GUIMixin",
+        "HUDMixin",
+        "KeyBindingMixin",
+        "LocalPlayerMixin",
+        "MinecraftMixin",
+        "MouseHandlerMixin",
+        "MultiPlayerGameModeMixin",
+        "ScreenEffectRendererMixin",
+        "ScreenMixin",
+        "SlotWidgetMixin"
+    ],
+    "mixins":[
+        "AbstractContainerMenuMixin",
+        "ConnectionMixin",
+        "EntityMixin",
+        "LevelChunkMixin",
+        "LivingEntityMixin",
+        "SynchedEntityDataMixin",
+        "YggdrasilSignatureIgnoreMixin"
+    ]
 }

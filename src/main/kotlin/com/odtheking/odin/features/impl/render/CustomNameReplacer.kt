@@ -99,7 +99,7 @@ object CustomNameReplacer {
     private var measuredWith: Names? = null
 
     private fun replace(names: Names, text: FormattedText): FormattedText {
-        if (!text.visit(Check(names)).isPresent) return text
+        if (!text.visitUnbounded(Check(names)).isPresent) return text
 
         val drawn = Drawn(text)
         val chars = drawn.chars
@@ -140,7 +140,7 @@ object CustomNameReplacer {
         val styles = ArrayList<Style>()
 
         init {
-            text.visit({ style, contents ->
+            text.visitUnbounded({ style, contents ->
                 StringDecomposer.iterateFormatted(contents, style) { _, charStyle, codePoint ->
                     chars.appendCodePoint(codePoint)
                     repeat(Character.charCount(codePoint)) { styles += charStyle }

@@ -1,6 +1,7 @@
 package com.odtheking.odin.clickgui
 
 import com.odtheking.odin.utils.ui.compose.UiHost
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
@@ -38,4 +39,17 @@ abstract class OdinScreen(title: Component) : Screen(title) {
     }
 
     override fun isPauseScreen(): Boolean = false
+    
+    // if you want you can port the vars directly into where their called but this
+    // way keeps more parity between .3 and .4 so itd be easier to maintain.
+    override fun extractRenderState(graphics:GuiGraphicsExtractor) {
+        extractRenderState(
+            graphics,
+            minecraft.mouseHandler.getScaledXPos(minecraft.window).toInt(),
+            minecraft.mouseHandler.getScaledYPos(minecraft.window).toInt(),
+            minecraft.deltaTracker.gameTimeDeltaTicks
+        )
+        super.extractRenderState(graphics)
+    }
+    open fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {}
 }

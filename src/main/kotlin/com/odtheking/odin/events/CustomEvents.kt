@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package com.odtheking.odin.events
 
 import com.mojang.blaze3d.platform.InputConstants
@@ -7,7 +9,7 @@ import com.odtheking.odin.features.impl.dungeon.map.tile.DungeonRoom
 import com.odtheking.odin.features.impl.dungeon.map.tile.MapCheckmark
 import com.odtheking.odin.utils.skyblock.dungeon.Floor
 import com.odtheking.odin.utils.skyblock.dungeon.terminals.terminalhandler.TerminalHandler
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.ParticleOptions
@@ -75,7 +77,7 @@ interface LevelEvent : Event {
     object Unload : LevelEvent
 }
 
-class RenderExtractEvent(val context: LevelRenderContext) : Event
+class RenderExtractEvent(val context: LevelSubmitContext) : Event
 
 abstract class PartyEvent(val members: List<String>) : Event {
     class Leave(members: List<String>) : PartyEvent(members)
