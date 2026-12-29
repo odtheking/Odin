@@ -148,7 +148,7 @@ object RoundedRectRenderer {
         private val bounds: ScreenRectangle?
     ) : GuiElementRenderState {
 
-        override fun pipeline()= pipeline
+        override fun pipeline() = pipeline
         override fun textureSetup(): TextureSetup = textureSetup
         override fun scissorArea() = scissorArea
         override fun bounds() = bounds
