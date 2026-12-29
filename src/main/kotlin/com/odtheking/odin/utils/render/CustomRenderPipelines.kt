@@ -2,6 +2,8 @@ package com.odtheking.odin.utils.render
 
 import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
+import com.mojang.blaze3d.vertex.VertexFormat
+import com.mojang.renderpearl.api.GpuFormat
 import com.mojang.renderpearl.api.pipeline.*
 import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.renderer.BindGroupLayouts
@@ -132,22 +134,31 @@ object CustomRenderPipelines {
 //
 //        .withPrimitiveTopology(PrimitiveTopology.QUADS)
 //        .buildSnippet()
-    val guiBaseSnippet = RenderPipeline.builder(GLOBALS_SNIPPET)
+
+    val vertexBinding = VertexFormat.builder(0)
+        .addAttribute("Position", GpuFormat.RGB32_FLOAT)
+        .addAttribute("Color", GpuFormat.RGBA8_UNORM)
+        .addAttribute("UV0", GpuFormat.RG32_FLOAT)
+        .addAttribute("UV1", GpuFormat.RG16_SINT)
+        .addAttribute("UV2", GpuFormat.RG16_SINT)
+        .addAttribute("LineWidth", GpuFormat.R32_FLOAT)
+        .build()
+    //dont question it its easier than access widener
+    
+    
+    val guiSnippet = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.PROJECTION)
         .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
         .withColorTargetState(ColorTargetState.DEFAULT) //TODO not vanilla but mayb?
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
+        .withVertexShader(Identifier.fromNamespaceAndPath("odin", "core/round_rect"))
+    
+        .withVertexBinding(0, vertexBinding)
+        
         .buildSnippet()
-    val texturedGuiSnippet = RenderPipeline.builder(guiBaseSnippet)
-        .withVertexShader("core/position_tex_color")
-        .withFragmentShader("core/position_tex_color")
+    val texturedGuiSnippet = RenderPipeline.builder(guiSnippet)
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-        .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
-        .buildSnippet()
-    val guiSnippet = RenderPipeline.builder(guiBaseSnippet)
-        .withVertexShader("core/gui")
-        .withFragmentShader("core/gui")
-        .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+        .withVertexBinding(0, DefaultVertexFormat.BLOCK)
         .buildSnippet()
 
     
