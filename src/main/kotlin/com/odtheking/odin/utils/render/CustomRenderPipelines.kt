@@ -4,7 +4,9 @@ import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.renderpearl.api.pipeline.*
 import net.minecraft.client.gui.GuiPipeline
+import net.minecraft.client.renderer.BindGroupLayouts
 import net.minecraft.client.renderer.pipeline.RenderPipelines
+import net.minecraft.client.renderer.pipeline.RenderPipelines.GLOBALS_SNIPPET
 import net.minecraft.resources.Identifier
 import java.util.*
 
@@ -18,6 +20,13 @@ object CustomRenderPipelines {
         .withFragmentShader("core/rendertype_lines")
         .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
         .withPrimitiveTopology(PrimitiveTopology.LINES)
+        .buildSnippet()
+    
+    val quadsSnippet = RenderPipeline.builder()
+        .withVertexShader("core/rendertype_quads")
+        .withFragmentShader("core/rendertype_quads")
+        .withVertexBinding(0, DefaultVertexFormat.BLOCK)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .buildSnippet()
     
     val LINES_TRANSLUCENT_DEPTH = RenderPipelines.dynamicPipeline(
@@ -57,7 +66,7 @@ object CustomRenderPipelines {
         null,
         "odin/quads_opaque"
     ) {
-        RenderPipeline.builder(linesSnippet)//TODO line =/= cube
+        RenderPipeline.builder(quadsSnippet)
             .withDepthStencilState(DEPTH_WRITE)
             .withCull(false)
             .withLocation("odin/quads_opaque")
@@ -68,7 +77,7 @@ object CustomRenderPipelines {
         null,
         "odin/quads_esp"
     ) {
-        RenderPipeline.builder(linesSnippet)//TODO line =/= cube
+        RenderPipeline.builder(quadsSnippet)
             .withDepthStencilState(NO_DEPTH)
             .withCull(false)
             .withLocation("odin/quads_esp")
@@ -79,7 +88,7 @@ object CustomRenderPipelines {
         null,
         "odin/quads_translucent"
     ) {
-        RenderPipeline.builder(linesSnippet)//TODO line =/= cube
+        RenderPipeline.builder(quadsSnippet)
             .withDepthStencilState(DEPTH_WRITE)
             .withColorTargetState(TRANSLUCENT)
             .withCull(false)
@@ -93,7 +102,7 @@ object CustomRenderPipelines {
         null,
         "odin/quads_translucent_esp"
     ) {
-        RenderPipeline.builder(linesSnippet)//TODO line =/= cube
+        RenderPipeline.builder(quadsSnippet)
             .withDepthStencilState(NO_DEPTH)
             .withColorTargetState(TRANSLUCENT)
             .withCull(false)
@@ -116,22 +125,47 @@ object CustomRenderPipelines {
 //            .build(),
 //        RenderPassLayouts.COLOR_DEPTH
 //    )
+    
+//    val roundRectSnippet = RenderPipeline.builder()
+//        .withVertexShader(Identifier.fromNamespaceAndPath("odin", "core/round_rect"))
+//        .withVertexBinding(0, RoundedRectRenderer.FORMAT)
+//
+//        .withPrimitiveTopology(PrimitiveTopology.QUADS)
+//        .buildSnippet()
+    val guiBaseSnippet = RenderPipeline.builder(GLOBALS_SNIPPET)
+        .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+        .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+        .withColorTargetState(ColorTargetState.DEFAULT) //TODO not vanilla but mayb?
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
+        .buildSnippet()
+    val texturedGuiSnippet = RenderPipeline.builder(guiBaseSnippet)
+        .withVertexShader("core/position_tex_color")
+        .withFragmentShader("core/position_tex_color")
+        .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+        .buildSnippet()
+    val guiSnippet = RenderPipeline.builder(guiBaseSnippet)
+        .withVertexShader("core/gui")
+        .withFragmentShader("core/gui")
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+        .buildSnippet()
 
-    val PIPELINE_ROUND_RECT: GuiPipeline = roundRect("round_rect",GuiPipeline.DEFAULT)
-    val PIPELINE_ROUND_RECT_TEXTURED: GuiPipeline = roundRect("round_rect_textured", GuiPipeline.TEXTURED)
-    val PIPELINE_ROUND_RECT_SHADOW: GuiPipeline = roundRect("round_rect_shadow",GuiPipeline.DEFAULT)
-
-    private fun roundRect(name:String,snippet:GuiPipeline): GuiPipeline = GuiPipeline.of{
+    
+    val PIPELINE_ROUND_RECT: GuiPipeline = roundRect("round_rect",guiSnippet)
+    val PIPELINE_ROUND_RECT_TEXTURED: GuiPipeline = roundRect("round_rect_textured", texturedGuiSnippet)
+    val PIPELINE_ROUND_RECT_SHADOW: GuiPipeline = roundRect("round_rect_shadow",guiSnippet)
+    
+    
+    private fun roundRect(name:String,snippet:RenderPipeline.Snippet): GuiPipeline = GuiPipeline.of{
         RenderPipelines.dynamicPipeline(
             null,
-            "odin/quads_translucent_esp"
+            "odin/$name"
+            //Identifier.fromNamespaceAndPath("odin",name).toShortString()
+            //TODO its 1 of those 2 trust
         ) {
-            RenderPipeline.builder(linesSnippet)
-                //TODO line =/= rectangle
+            RenderPipeline.builder(snippet)
                 .withLocation(Identifier.fromNamespaceAndPath("odin", "pipeline/$name"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath("odin", "core/$name"))
-                .withVertexShader(Identifier.fromNamespaceAndPath("odin", "core/round_rect"))
-                .withVertexBinding(0, RoundedRectRenderer.FORMAT)
                 .build()
         }
     }
